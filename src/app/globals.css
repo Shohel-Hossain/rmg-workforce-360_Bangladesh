@@ -1,0 +1,26 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+:root { --bg:#f3f5f9; --surface:#fff; --text:#121c38; --muted:#5b6784; --border:#dde3ee; --border-strong:#b9c3d8; --series-1:#257de0; --series-2:#00b894; --series-3:#f47230; --grid:#e6ece9; }
+@media (prefers-color-scheme: dark) { :root { --bg:#0b1126; --surface:#121c38; --text:#eaf0fb; --muted:#a3b0cf; --border:#243460; --border-strong:#3a4c80; --series-1:#338ced; --series-2:#00a888; --series-3:#e76624; --grid:#243460; } }
+body { background: var(--bg); color: var(--text); font-family: "Inter Variable", "Noto Sans Bengali", system-ui, sans-serif; font-feature-settings: "cv11", "ss01"; }
+h1, h2 { font-family: "Bricolage Grotesque Variable", "Inter Variable", "Noto Sans Bengali", system-ui, sans-serif; letter-spacing: -0.01em; }
+.font-display { font-family: "Bricolage Grotesque Variable", "Inter Variable", "Noto Sans Bengali", system-ui, sans-serif; }
+.stitch { background-image: repeating-linear-gradient(90deg, var(--border-strong) 0 7px, transparent 7px 12px); }
+.stitch-border { border: 1.5px dashed var(--border-strong); }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
+@layer components {
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; }
+.input { width:100%; border:1px solid var(--border); background:var(--surface); border-radius:8px; padding:8px 10px; font-size:14px; }
+.input:focus-visible, .btn:focus-visible, a:focus-visible { outline:2px solid #0f9d6b; outline-offset:2px; }
+.btn { white-space:nowrap; display:inline-flex; align-items:center; gap:6px; border-radius:8px; padding:8px 14px; font-size:14px; font-weight:600; border:1px solid var(--border); background:var(--surface); cursor:pointer; }
+.btn-primary { background:#0b7f56; color:#fff; border-color:#0b7f56; }
+.btn-primary:hover { background:#0a6646; }
+.btn:hover { border-color: var(--border-strong); }
+.btn-danger { background:#b83a22; color:#fff; border-color:#b83a22; }
+.btn:disabled { opacity:.5; cursor:not-allowed; }
+table.tbl { width:100%; font-size:14px; border-collapse:collapse; }
+table.tbl th { text-align:left; font-size:12px; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); padding:8px 10px; border-bottom:1px solid var(--border); }
+table.tbl td { padding:9px 10px; border-bottom:1px solid var(--border); }
+}
+@keyframes pop { from { opacity: 0; transform: scale(.4); } to { opacity: 1; transform: scale(1); } }

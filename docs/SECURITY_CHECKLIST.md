@@ -1,0 +1,25 @@
+# Security checklist
+Legend: ✅ done and tested · 🟡 partly / needs production config · ⬜ not done
+
+| Control | Status | Notes |
+|---|---|---|
+| Server-side permission checks | ✅ | middleware + server components + API routes + store functions; unit tested |
+| Row Level Security, default deny | ✅ | 35 behavioural checks in `tests/rls` pass on PostgreSQL 16 (Supabase `auth`/`storage` stubbed, see caveat below) |
+| Factory data isolation | ✅ | RLS + `access.ts`; tested at both layers |
+| Consent-gated cross-factory verification | ✅ | RLS + store; tested |
+| Restricted settlement column | ✅ | column privilege revoked; guarded function |
+| Append-only audit log | ✅ | trigger + revoked DML; tested |
+| Service-role key not in client | ✅ | only referenced in `.env.example`; no code imports it |
+| Input validation (Zod) | ✅ | registration, events, grievances, corrections |
+| CSV formula injection protection | ✅ | tested |
+| Upload validation (type/size/name) | 🟡 | validator + DB constraints exist; upload endpoint not built |
+| Security headers | ✅ | X-Frame-Options, nosniff, HSTS, Referrer-Policy, Permissions-Policy. **CSP not set** ⬜ |
+| Rate limiting | 🟡 | in-memory per instance; use a shared store in production |
+| CSRF | ✅ | Next.js server actions enforce same-origin; cookies are `SameSite=Strict`/`httpOnly` |
+| Passwords | ✅ | never stored by the app; Supabase Auth handles hashing |
+| Session management | 🟡 | demo cookie is unsigned (demo only, fictional data); production uses Supabase sessions (not wired) |
+| MFA for privileged roles | ⬜ | configure in Supabase Auth |
+| Dependency audit | 🟡 | `npm audit --omit=dev`: PostCSS (nested in Next, build-time CSS only; no user CSS is processed) and `uuid` via exceljs (we never call uuid with a buffer). No fix without breaking changes; monitor upstream |
+| Penetration test / legal review | ⬜ | required before real data |
+
+**RLS test caveat:** tests ran on plain PostgreSQL with a stub of Supabase's `auth.uid()`/`storage`. Re-run `tests/rls/rls_test.sql` (minus the stub file) against a Supabase staging project before relying on it.

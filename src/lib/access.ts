@@ -1,0 +1,66 @@
+import type { DemoDataset } from "./demo-data";
+import type { RoleCode, Worker, EmploymentEvent, Grievance, Factory, Incident } from "./types";
+import { can, ForbiddenError } from "./rbac";
+
+export interface Actor { role: RoleCode; factoryId?: string | null; workerId?: string | null; name?: string }
+
+/** Server-side scoping layer. All data reads in the app go through these functions. */
+export function visibleWorkers(a: Actor, ds: DemoDataset): Worker[] {
+  if (can(a.role, "workers:read:any")) return ds.workers;
+  if (can(a.role, "workers:read:factory") && a.factoryId) {
+    const ids = new Set(ds.events.filter((e) => e.factoryId === a.factoryId).map((e) => e.workerId));
+    const consented = new Set(ds.verifications.filter((v) => v.factoryId === a.factoryId && v.status === "approved" && v.consent).map((v) => v.workerId));
+    return ds.workers.filter((w) => ids.has(w.id) || consented.has(w.id));
+  }
+  if (can(a.role, "workers:read:self") && a.workerId) return ds.workers.filter((w) => w.id === a.workerId);
+  return [];
+}
+export function getWorker(a: Actor, ds: DemoDataset, id: string): Worker | null {
+  return visibleWorkers(a, ds).find((w) => w.id === id) ?? null;
+}
+/** Removes restricted fields unless the role may view personal information. */
+export function redactWorker(a: Actor, w: Worker): Worker {
+  const seeAll = can(a.role, "workers:pii:view") || (a.role === "worker" && a.workerId === w.id);
+  const factoryHr = can(a.role, "workers:read:factory");
+  return {
+    ...w,
+    address: seeAll ? w.address : "Restricted",
+    phone: seeAll || factoryHr ? w.phone : "Restricted",
+    dob: seeAll || factoryHr ? w.dob : "Restricted",
+    gender: (seeAll ? w.gender : undefined) as Worker["gender"],
+  };
+}
+/** Employment events: own factory only for factory roles; separation details of OTHER factories are never shown. */
+export function visibleEvents(a: Actor, ds: DemoDataset, workerId?: string): EmploymentEvent[] {
+  let evs = ds.events;
+  if (workerId) evs = evs.filter((e) => e.workerId === workerId);
+  if (can(a.role, "workers:read:any")) return evs;
+  if (a.role === "worker") return evs.filter((e) => e.workerId === a.workerId);
+  if (a.factoryId && can(a.role, "employment:read:factory")) {
+    const consented = new Set(ds.verifications.filter((v) => v.factoryId === a.factoryId && v.status === "approved" && v.consent).map((v) => v.workerId));
+    const isSep = (e: EmploymentEvent) => !!e.separationCategory;
+    return evs.filter((e) => e.factoryId === a.factoryId || (consented.has(e.workerId) && !isSep(e)));
+  }
+  return [];
+}
+export function visibleGrievances(a: Actor, ds: DemoDataset): Grievance[] {
+  if (can(a.role, "grievance:review")) return ds.grievances;
+  if (a.role === "worker") return ds.grievances.filter((g) => g.workerId === a.workerId);
+  return []; // factories never see grievances (complainant protection)
+}
+export function visibleFactories(a: Actor, ds: DemoDataset): Factory[] {
+  if (!can(a.role, "factories:read")) return [];
+  if (a.factoryId && !can(a.role, "workers:read:any") && ["factory_owner", "factory_hr_manager", "factory_hr_executive"].includes(a.role)) return ds.factories.filter((f) => f.id === a.factoryId);
+  return ds.factories;
+}
+export function requireFactoryScope(a: Actor, factoryId: string) {
+  if (can(a.role, "workers:read:any")) return;
+  if (a.factoryId !== factoryId) throw new ForbiddenError("Cross-factory access denied");
+}
+
+/** Incidents: authorised bodies see all; a factory sees only its own. Researchers and workers get none (aggregates only elsewhere). */
+export function visibleIncidents(a: Actor, ds: DemoDataset): Incident[] {
+  if (can(a.role, "incidents:read:any")) return ds.incidents;
+  if (can(a.role, "incidents:read:factory") && a.factoryId) return ds.incidents.filter((i) => i.factoryId === a.factoryId);
+  return [];
+}

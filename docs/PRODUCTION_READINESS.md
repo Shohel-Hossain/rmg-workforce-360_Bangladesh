@@ -1,0 +1,14 @@
+# Production readiness checklist
+- [ ] Production data layer implemented (Supabase reads/writes, Supabase Auth session → role/factory/worker scope)
+- [ ] Legal review of Privacy & Data Policy against Bangladesh law; appoint data controller; define response times for access/correction requests
+- [ ] Written authorisation for any BGMEA/BKMEA/DIFE/government role, logo use, or data integration — recorded in `organizations.authorization_reference`
+- [ ] Worker consent wording translated and approved (Bangla/English); consent evidence stored
+- [ ] MFA enforced for all non-worker roles; admin accounts named, not shared
+- [ ] Document upload endpoint with malware scanning
+- [ ] CSP header, shared rate limiter, WAF
+- [ ] Email/SMS provider contracts + adapter in `src/lib/notify.ts`
+- [ ] Backups: daily + PITR; **restore drill performed and timed**; RPO/RTO stated
+- [ ] Monitoring/alerting; audit-log review process; retention jobs for the draft periods in `system_settings`
+- [ ] Penetration test; accessibility audit (WCAG 2.1 AA); load test
+- [ ] Incident response and breach-notification plan
+- [ ] Re-run `npm run check`, `npm run test:rls` on staging
