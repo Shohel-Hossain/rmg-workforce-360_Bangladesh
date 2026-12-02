@@ -106,7 +106,7 @@ export function Factory3D({ model }: { model: Model3D }) {
 }
 
 const COLORS = [["Indigo denim", "#2A3F78"], ["Cotton white", "#f2f4f8"], ["Bottle green", "#0B7F56"], ["Madder red", "#C8372D"], ["Turmeric", "#E7A117"]] as const;
-function Tee({ color }: { color: string }) {
+export function Tee({ color }: { color: string }) {
   const ref = useRef<THREE.Group>(null);
   useFrame((_, dt) => { if (ref.current) ref.current.rotation.y += dt * 0.5; });
   const geo = useMemo(() => {
