@@ -27,5 +27,6 @@ table.tbl td { padding:9px 10px; border-bottom:1px solid var(--border); }
 @keyframes thread-in { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
 .thread-in { animation: thread-in 1.8s .2s cubic-bezier(.3,.7,.2,1) both; }
 .weave { background-image: repeating-linear-gradient(0deg, rgba(24,38,74,.045) 0 1px, transparent 1px 6px), repeating-linear-gradient(90deg, rgba(24,38,74,.045) 0 1px, transparent 1px 6px); }
+@media (prefers-color-scheme: dark) { .weave { background-image: repeating-linear-gradient(0deg, rgba(255,255,255,.04) 0 1px, transparent 1px 6px), repeating-linear-gradient(90deg, rgba(255,255,255,.04) 0 1px, transparent 1px 6px); } }
 .swatch { outline: 2px dashed rgba(255,255,255,.5); outline-offset: -10px; }
 .swatch-dark { outline-color: rgba(24,38,74,.45); }

@@ -18,8 +18,8 @@ export function Logo({ size = 36, className, light = false }: { size?: number; c
     <span className={cn("inline-flex items-center gap-2.5", className)}>
       <LogoMark size={size} />
       <span className="whitespace-nowrap leading-none">
-        <span className={cn("block font-display text-[17px] font-extrabold tracking-tight", light ? "text-white" : "text-dye-800")}>RMG Workforce</span>
-        <span className={cn("mt-0.5 block text-[11px] font-semibold tracking-[0.28em]", light ? "text-emerald-300" : "text-brand-600")}>360</span>
+        <span className={cn("block font-display text-[17px] font-extrabold tracking-tight", light ? "text-white" : "text-dye-800 dark:text-white")}>RMG Workforce</span>
+        <span className={cn("mt-0.5 block text-[11px] font-semibold tracking-[0.28em]", light ? "text-emerald-300" : "text-brand-600 dark:text-emerald-300")}>360</span>
       </span>
     </span>
   );
