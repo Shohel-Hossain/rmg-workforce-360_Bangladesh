@@ -6,25 +6,20 @@ import { ClusterMap } from "@/components/cluster-map";
 import { OUTLINE, DISTRICT_LABELS, RINGS, project } from "@/lib/mapgeo";
 import { buildMapPoints } from "@/lib/mapdata";
 import { Hero3D, LazyGarment } from "@/components/home-3d-loader";
-import { Tilt } from "@/components/tilt";
+import { RecordDemo } from "@/components/record-demo";
+import { CountUp } from "@/components/count-up";
+import { HeroCopy } from "@/components/hero-copy";
 import { ds } from "@/lib/store";
 import { APP_MODE } from "@/lib/session";
 import { demoLogin } from "./actions";
 import { demoRoleAllowed } from "@/lib/demo-config";
-import { ShieldCheck, Handshake, Flame, MapPinned, Box, IdCard, BadgeCheck, MessageSquareReply, Check, X, ArrowRight } from "lucide-react";
+import { Handshake, Flame, MapPinned, Box, Check, X, ArrowRight } from "lucide-react";
 
 const DEMO_ROLES: [string, string, string][] = [
   ["factory_hr_manager", "Factory HR", "Register workers, record joinings and separations, report incidents"],
   ["worker", "Worker", "See your own record, reply to a comment, allow or deny verification"],
   ["researcher", "Researcher", "Aggregated statistics only, small groups hidden"],
   ["dife_officer", "Inspector (proposed portal)", "Cluster map, incidents, review queue"],
-];
-// Thread colours of a kantha quilt: indigo, madder red, turmeric, leaf green.
-const JOURNEY = [
-  { Icon: IdCard, t: "Register once", d: "A worker gets one ID, a WR-number, with a photo and a QR code that confirms it is real.", bg: "#1E2F5C", fg: "#fff", dark: false },
-  { Icon: BadgeCheck, t: "Work is recorded", d: "Each joining, transfer and promotion is added by the factory and confirmed by review.", bg: "#C8372D", fg: "#fff", dark: false },
-  { Icon: MessageSquareReply, t: "Leaving is a neutral record", d: "The factory states what happened in a short comment. The worker can read it, reply and dispute it.", bg: "#E7A117", fg: "#18264A", dark: true },
-  { Icon: ShieldCheck, t: "The next employer asks", d: "The worker decides whether to share. If allowed, the new factory sees the history, comments and replies together.", bg: "#0B7F56", fg: "#fff", dark: false },
 ];
 const NEVER = ["A blacklist, a ranking or an employability score", "A comment the worker cannot read or answer", "A factory seeing history the worker did not allow", "A safety report presented as a finding before it is verified"];
 const ALWAYS = ["A neutral category for every separation", "The worker's reply shown beside the factory's comment", "A visible Disputed label while a record is under review", "The factory's right of reply on every safety report"];
@@ -33,7 +28,7 @@ export default function Landing() {
   const d = ds();
   const points = buildMapPoints(null, d, "aggregate", project);
   const roles = DEMO_ROLES.filter(([r]) => demoRoleAllowed(r));
-  const stats: [string, string, string][] = [[String(d.factories.length), "fictional factories", "#3F5FB8"], [String(d.workers.length), "worker records", "#C8372D"], [String(new Set(d.factories.map((f) => f.division)).size), "divisions covered", "#E7A117"], [String(d.incidents.length), "safety reports, each with a status", "#0B7F56"]];
+  const stats: [number, string, string][] = [[d.factories.length, "fictional factories", "#3F5FB8"], [d.workers.length, "worker records", "#C8372D"], [new Set(d.factories.map((f) => f.division)).size, "divisions covered", "#E7A117"], [d.incidents.length, "safety reports, each with a status", "#0B7F56"]];
   return (
     <div>
       {APP_MODE === "demo" && <DemoBanner />}
@@ -45,11 +40,7 @@ export default function Landing() {
         <section className="relative mx-auto grid max-w-6xl items-center gap-12 px-4 pb-24 pt-8 lg:grid-cols-[1.1fr_0.9fr] lg:pb-32 lg:pt-14">
           {/* one thread, stitched in once on load, from the headline to the hoop */}
           <svg aria-hidden className="thread-in pointer-events-none absolute inset-x-0 bottom-0 hidden h-24 w-full lg:block" viewBox="0 0 1200 160" preserveAspectRatio="none"><path d="M60 120 C 340 150, 520 30, 760 70 S 1000 110, 1150 60" fill="none" stroke="#C8372D" strokeWidth="2.4" strokeDasharray="9 9" strokeLinecap="round" vectorEffect="non-scaling-stroke" /></svg>
-          <div className="relative">
-            <h1 className="font-display text-[46px] font-extrabold leading-[0.98] tracking-tight text-[var(--text)] sm:text-6xl lg:text-[68px]">One industry.<br />One workforce.<br />One record that stays honest.</h1>
-            <p className="mt-6 max-w-xl text-lg leading-relaxed" style={{ color: "var(--muted)" }}>A proposed platform for Bangladesh&apos;s ready-made garment sector. A worker&apos;s verified work history belongs to the worker, and factory safety is seen the same way by everyone.</p>
-            <div className="mt-8 flex flex-wrap gap-3"><Link href="/login" className="btn btn-primary !px-5 !py-3 !text-base">{APP_MODE === "demo" ? "Explore the demo" : "Sign in"}</Link><Link href="/privacy" className="btn !px-5 !py-3 !text-base">Read the data policy</Link></div>
-          </div>
+          <div className="relative"><HeroCopy demo={APP_MODE === "demo"} /></div>
           <div className="relative">
             <Hero3D rings={RINGS} pillars={points.map((p) => ({ x: p.x, y: p.y, n: p.factories, district: p.district }))}>
               <ClusterMap compact outline={OUTLINE} points={points} labels={DISTRICT_LABELS} mode="aggregate" />
@@ -68,20 +59,13 @@ export default function Landing() {
       <main>
         <section aria-label="Demo figures" className="border-y bg-[var(--surface)]" style={{ borderColor: "var(--border)" }}>
           <div className="mx-auto grid max-w-6xl grid-cols-2 gap-px px-4 sm:grid-cols-4">
-            {stats.map(([n, l, c]) => (<div key={l} className="py-8 sm:px-6 sm:first:pl-0"><div className="flex items-center gap-3"><span aria-hidden className="h-8 w-1.5 rounded-full" style={{ background: c }} /><span className="font-display text-5xl font-extrabold leading-none text-[var(--text)]">{n}</span></div><div className="mt-2 pl-[18px] text-sm" style={{ color: "var(--muted)" }}>{l}</div></div>))}
+            {stats.map(([n, l, c]) => (<div key={l} className="py-8 sm:px-6 sm:first:pl-0"><div className="flex items-center gap-3"><span aria-hidden className="h-8 w-1.5 rounded-full" style={{ background: c }} /><span className="font-display text-5xl font-extrabold leading-none text-[var(--text)]"><CountUp value={n} /></span></div><div className="mt-2 pl-[18px] text-sm" style={{ color: "var(--muted)" }}>{l}</div></div>))}
           </div>
         </section>
 
         <section className="mx-auto max-w-6xl px-4 py-20">
           <h2 className="max-w-2xl font-display text-4xl font-extrabold leading-tight text-[var(--text)] sm:text-5xl">A worker&apos;s career, stitched into one record</h2>
-          <ol className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {JOURNEY.map(({ Icon, t, d: desc, bg, fg, dark }, i) => (
-              <li key={t}><Tilt className="h-full"><div className={`swatch ${dark ? "swatch-dark" : ""} flex h-full min-h-[17rem] flex-col rounded-2xl p-7`} style={{ background: bg, color: fg }}>
-                <div className="flex items-center justify-between"><Icon size={28} aria-hidden /><span className="text-sm font-semibold opacity-80">Step {i + 1}</span></div>
-                <h3 className="mt-auto pt-10 font-display text-2xl font-extrabold leading-tight">{t}</h3>
-                <p className="mt-2 text-sm leading-relaxed opacity-90">{desc}</p>
-              </div></Tilt></li>))}
-          </ol>
+          <div className="mt-10"><RecordDemo /></div>
         </section>
 
         <section className="mx-auto max-w-6xl px-4 pb-20">

@@ -7,7 +7,15 @@ const B = process.env.BASE_URL || "http://localhost:3000";
   // landing
   let p = await as(""); await p.context().clearCookies(); await p.goto(B + "/", { waitUntil: "networkidle" });
   ok("landing shows worker-owned-record story", (await p.textContent("body")).includes("A worker's career, stitched into one record"));
-  ok("landing ID card avatar renders", await p.locator('svg[aria-label="Illustrated demo portrait"]').count() === 1);
+  ok("landing ID card avatar renders", await p.locator('svg[aria-label="Illustrated demo portrait"]').count() >= 1);
+  // interactive home page
+  await p.click('button[aria-pressed]:has-text("Gazipur")'); ok("picking a district shows its readout", (await p.textContent("body")).includes("fictional factories,"));
+  await p.click('button:has-text("বাংলা")'); ok("hero switches to Bangla", (await p.textContent("h1")).includes("এক শিল্প"));
+  await p.click('button:has-text("English")'); ok("hero switches back to English", (await p.textContent("h1")).includes("One industry"));
+  await p.click("#rd-tab-2"); await p.click('button:has-text("Add my reply")'); await p.click('button:has-text("Dispute this record")');
+  ok("record demo: reply and dispute show", (await p.textContent("#rd-panel")).includes("Disputed") && (await p.textContent("#rd-panel")).includes("Nasrin's reply"));
+  await p.click("#rd-tab-3"); ok("record demo: nothing shared until allowed", (await p.textContent("#rd-panel")).includes("Not shared"));
+  await p.click('button[role=switch]'); ok("record demo: allowing sharing keeps disputed comment hidden", (await p.textContent("#rd-panel")).includes("hidden from the hiring factory"));
   // worker: reply on a separation (the demo worker has history with separations)
   p = await as("worker"); await p.goto(B + "/portal", { waitUntil: "networkidle" });
   const ta = p.locator('textarea[name=reply]').first();
