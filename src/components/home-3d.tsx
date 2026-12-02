@@ -55,7 +55,7 @@ function Scene({ rings, pillars, reduced }: { rings: [number, number][][]; pilla
 }
 export function HomeMap3D({ rings, pillars, reduced }: { rings: [number, number][][]; pillars: Pillar[]; reduced: boolean }) {
   return (
-    <Canvas dpr={[1, 1.75]} camera={{ position: [-0.2, 8.3, 7.1], fov: 34 }} gl={{ antialias: true, alpha: true }} style={{ touchAction: "pan-y" }} aria-label="3D map of Bangladesh with towers where garment factories cluster">
+    <Canvas dpr={[1, 1.75]} camera={{ position: [0, 7.5, 6.5], fov: 34 }} gl={{ antialias: true, alpha: true }} style={{ touchAction: "pan-y" }} aria-label="3D map of Bangladesh with towers where garment factories cluster">
       <Scene rings={rings} pillars={pillars} reduced={reduced} />
     </Canvas>
   );

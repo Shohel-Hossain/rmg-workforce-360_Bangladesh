@@ -21,28 +21,31 @@ function useCapability(): Cap | null {
   return c;
 }
 
-/** Hero: 3D map by default when the device can handle it, with a visible 2D/3D switch. `children` is the static 2D map. */
+/** Hero: an embroidery hoop holding the map. 3D by default when the device can handle it, with a visible 2D/3D switch. `children` is the static 2D map. */
 export function Hero3D({ rings, pillars, children }: { rings: [number, number][][]; pillars: Pillar[]; children: ReactNode }) {
   const cap = useCapability();
-  const [mode, setMode] = useState<"auto" | "2d" | "3d">("auto");
+  const [mode, setMode] = useState<"auto" | "2d">("auto");
   const can = !!cap?.webgl && !cap.light;
   const use3d = can && mode !== "2d";
+  const top = [...pillars].sort((a, b) => b.n - a.n).slice(0, 4);
   return (
-    <div>
-      {can && (
-        <div role="group" aria-label="Map view" className="mb-2 inline-flex overflow-hidden rounded-lg border border-white/25 text-xs font-semibold">
-          {(["3d", "2d"] as const).map((m) => (<button key={m} type="button" aria-pressed={(use3d ? "3d" : "2d") === m} onClick={() => setMode(m)} className={`px-3 py-1 ${(use3d ? "3d" : "2d") === m ? "bg-white text-dye-900" : "text-white hover:bg-white/10"}`}>{m.toUpperCase()}</button>))}
+    <div className="mx-auto w-full max-w-[540px]">
+      <div className="relative aspect-square rounded-full p-[3.4%]" style={{ background: "conic-gradient(from 200deg,#E4C58F,#B98B4B,#EBD3A3,#A57738,#E4C58F)", boxShadow: "0 36px 60px -26px rgba(24,38,74,.55), inset 0 0 0 2px rgba(255,255,255,.4)" }}>
+        <span aria-hidden className="absolute -top-3 left-1/2 h-6 w-11 -translate-x-1/2 rounded-md" style={{ background: "linear-gradient(#cfd6e4,#8f9bb4)", boxShadow: "0 2px 4px rgba(0,0,0,.25)" }} />
+        <div className="relative h-full w-full overflow-hidden rounded-full" style={{ background: "radial-gradient(circle at 50% 38%, #26407f 0%, #16224a 72%)", boxShadow: "inset 0 8px 28px rgba(0,0,0,.5)" }}>
+          <div aria-hidden className="weave absolute inset-0 opacity-70" />
+          {use3d && cap ? <div className="absolute inset-0"><HomeMap3D rings={rings} pillars={pillars} reduced={cap.reduced} /></div> : <div className="absolute inset-0 grid place-items-center p-[10%]">{children}</div>}
         </div>
-      )}
-      {use3d && cap ? (
-        <div className="relative h-[430px] sm:h-[540px]" style={{ background: "radial-gradient(ellipse at 50% 55%, rgba(47,211,143,.14), transparent 65%)" }}>
-          <HomeMap3D rings={rings} pillars={pillars} reduced={cap.reduced} />
-          <ul className="pointer-events-none absolute left-1 top-1 space-y-1 text-[11px] text-white/85" aria-label="Largest clusters">
-            {[...pillars].sort((a, b) => b.n - a.n).slice(0, 4).map((p) => (<li key={p.district} className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-emerald-300" aria-hidden />{p.district} <strong>{p.n}</strong></li>))}
-          </ul>
-          <p className="pointer-events-none absolute right-2 top-1 text-[11px] text-white/60">Tower height = number of factories (fictional demo data)</p>
-        </div>
-      ) : children}
+      </div>
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 text-xs" style={{ color: "var(--muted)" }}>
+        {can ? (
+          <div role="group" aria-label="Map view" className="inline-flex overflow-hidden rounded-lg border text-xs font-semibold" style={{ borderColor: "var(--border-strong)" }}>
+            {(["3d", "2d"] as const).map((m) => { const on = (use3d ? "3d" : "2d") === m; return (<button key={m} type="button" aria-pressed={on} onClick={() => setMode(m === "2d" ? "2d" : "auto")} className={`px-3 py-1 ${on ? "bg-dye-800 text-white" : "bg-[var(--surface)]"}`}>{m.toUpperCase()}</button>); })}
+          </div>
+        ) : <span />}
+        <ul className="flex flex-wrap gap-x-3 gap-y-1" aria-label="Largest clusters">{top.map((p) => (<li key={p.district} className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-emerald-500" aria-hidden />{p.district} <strong style={{ color: "var(--text, inherit)" }}>{p.n}</strong></li>))}</ul>
+      </div>
+      <p className="mt-2 text-xs" style={{ color: "var(--muted)" }}>Tower height is the number of factories in a district (fictional demo data). Districts with fewer than 5 factories are hidden.</p>
     </div>
   );
 }
