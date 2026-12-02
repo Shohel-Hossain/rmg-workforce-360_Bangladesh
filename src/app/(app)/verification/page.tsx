@@ -13,7 +13,7 @@ export default async function Verification() {
   const changes = can(a.role, "changes:approve") ? d.changes.filter((c) => c.status === "pending") : [];
   return (<>
     <PageHeader title="Verification Center" desc="Employment-history verification, profile verification and data-correction approvals." />
-    <div className="mb-4"><Notice>History is released to a requesting factory only after the worker consents. Other factories never see a worker&apos;s separation details.</Notice></div>
+    <div className="mb-4"><Notice>History is released to a requesting factory only after the worker consents. With consent, the requesting factory sees the neutral separation category and the previous factory&apos;s comment next to the worker&apos;s own reply. A disputed comment is hidden until reviewed. There is no blacklist or score.</Notice></div>
     {can(a.role, "verification:request") && <div className="mb-5"><VerificationRequestForm /></div>}
     <h2 className="mb-2 font-semibold">Employment verification requests</h2>
     <Card className="mb-5 overflow-x-auto p-0"><table className="tbl"><thead><tr><th>Request</th><th>Worker</th><th>Requesting factory</th><th>Date</th><th>Worker consent</th><th>Status</th></tr></thead><tbody>

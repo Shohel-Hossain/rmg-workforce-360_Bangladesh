@@ -32,7 +32,9 @@ export const employmentEventSchema = z.object({
   type: z.enum(["new_joining", "probation", "permanent", "department_transfer", "designation_change", "salary_update", "resignation", "termination", "retrenchment", "factory_closure", "contract_expiration", "re_employment"]),
   date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
   note: z.string().max(1000).optional(),
+  factoryComment: z.string().trim().max(500, "Keep the comment under 500 characters").optional(),
 });
+export const eventReplySchema = z.object({ id: z.string().regex(/^EV-\d+$/), reply: z.string().trim().min(3, "Write at least 3 characters").max(500) });
 
 export const ALLOWED_UPLOAD_MIME = ["application/pdf", "image/jpeg", "image/png"] as const;
 export const MAX_UPLOAD_BYTES = 5 * 1024 * 1024;

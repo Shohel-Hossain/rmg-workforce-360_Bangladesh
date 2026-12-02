@@ -23,3 +23,5 @@ Legend: ✅ done and tested · 🟡 partly / needs production config · ⬜ not 
 | Penetration test / legal review | ⬜ | required before real data |
 
 **RLS test caveat:** tests ran on plain PostgreSQL with a stub of Supabase's `auth.uid()`/`storage`. Re-run `tests/rls/rls_test.sql` (minus the stub file) against a Supabase staging project before relying on it.
+
+**Separation comments:** another factory sees a previous separation only with the worker's consent (`consented_separations()`), never internal notes or settlement, and a disputed comment is withheld. Free-text comments are unmoderated; add legal review, length limits (500 chars set) and an abuse/takedown process before real use.

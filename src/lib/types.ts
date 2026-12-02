@@ -52,6 +52,8 @@ export const INCIDENT_CLASS: Record<IncidentKind, IncidentClass> = {
 export interface EmploymentEvent {
   id: string; workerId: string; factoryId: string; type: EventType; date: string;
   submittedBy: string; verification: Verification; notified: boolean; note?: string;
+  /** Factual comment from the factory on a separation. Visible to the worker, who may reply and dispute. */
+  factoryComment?: string; workerReply?: string;
   separationCategory?: SeparationCategory;
 }
 export interface Grievance {

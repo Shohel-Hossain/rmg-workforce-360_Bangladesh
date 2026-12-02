@@ -30,7 +30,13 @@ export function redactWorker(a: Actor, w: Worker): Worker {
     gender: (seeAll ? w.gender : undefined) as Worker["gender"],
   };
 }
-/** Employment events: own factory only for factory roles; separation details of OTHER factories are never shown. */
+/** Employment events: own factory only for factory roles; other factories' history only with the worker's consent. */
+/** A factory sees another factory's separation only after the worker consented. Its comment is hidden while the worker disputes it. */
+function presentEvent(a: Actor, e: EmploymentEvent): EmploymentEvent {
+  const foreign = !!a.factoryId && e.factoryId !== a.factoryId && a.role !== "worker";
+  if (!foreign) return e;
+  return { ...e, note: undefined, factoryComment: e.verification === "disputed" ? undefined : e.factoryComment };
+}
 export function visibleEvents(a: Actor, ds: DemoDataset, workerId?: string): EmploymentEvent[] {
   let evs = ds.events;
   if (workerId) evs = evs.filter((e) => e.workerId === workerId);
@@ -38,8 +44,7 @@ export function visibleEvents(a: Actor, ds: DemoDataset, workerId?: string): Emp
   if (a.role === "worker") return evs.filter((e) => e.workerId === a.workerId);
   if (a.factoryId && can(a.role, "employment:read:factory")) {
     const consented = new Set(ds.verifications.filter((v) => v.factoryId === a.factoryId && v.status === "approved" && v.consent).map((v) => v.workerId));
-    const isSep = (e: EmploymentEvent) => !!e.separationCategory;
-    return evs.filter((e) => e.factoryId === a.factoryId || (consented.has(e.workerId) && !isSep(e)));
+    return evs.filter((e) => e.factoryId === a.factoryId || consented.has(e.workerId)).map((e) => presentEvent(a, e));
   }
   return [];
 }

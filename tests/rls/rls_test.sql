@@ -63,12 +63,28 @@ reset role;
 insert into verification_requests (worker_id, requesting_factory_id, status, worker_consent_at) values ('20000000-0000-0000-0000-000000000001','10000000-0000-0000-0000-00000000000b','approved', null);
 select as_user('00000000-0000-0000-0000-0000000000b1');
 select expect_count($$select 1 from workers where full_name='Worker One'$$, 0, 'approved request WITHOUT consent exposes nothing');
+select expect_count($$select 1 from consented_separations('20000000-0000-0000-0000-000000000001')$$, 0, 'without consent the consent-gated function returns nothing');
 reset role;
 update verification_requests set worker_consent_at = now();
 select as_user('00000000-0000-0000-0000-0000000000b1');
 select expect_count($$select 1 from workers where full_name='Worker One'$$, 1, 'with consent, requesting factory sees worker');
 select expect_count($$select 1 from employment_records where worker_id='20000000-0000-0000-0000-000000000001'$$, 1, 'with consent, requesting factory sees employment record');
 select expect_count('select 1 from separation_records', 0, 'even with consent, other factory never sees separation');
+reset role; update separation_records set factory_comment='Resigned; notice served.', reason_note='internal only' where id='40000000-0000-0000-0000-000000000001';
+select as_user('00000000-0000-0000-0000-0000000000b1');
+select expect_count($$select 1 from consented_separations('20000000-0000-0000-0000-000000000001') where factory_comment='Resigned; notice served.' and not comment_withheld$$, 1, 'with consent, hiring factory sees category and factory comment via the function');
+select expect_count($$select 1 from information_schema.columns where table_name='consented_separations'$$, 0, 'function exposes no table columns');
+reset role; update separation_records set dispute_status='open', verification='disputed' where id='40000000-0000-0000-0000-000000000001';
+select as_user('00000000-0000-0000-0000-0000000000b1');
+select expect_count($$select 1 from consented_separations('20000000-0000-0000-0000-000000000001') where factory_comment is null and comment_withheld and verification='disputed'$$, 1, 'disputed comment is withheld from the hiring factory');
+reset role; update separation_records set dispute_status='none', verification='pending' where id='40000000-0000-0000-0000-000000000001';
+select as_user('00000000-0000-0000-0000-0000000000c1');
+select worker_reply_to_separation('40000000-0000-0000-0000-000000000001', 'I served the full notice period.');
+reset role; select expect_count($$select 1 from separation_records where worker_reply='I served the full notice period.' and factory_comment='Resigned; notice served.'$$, 1, 'worker reply stored without touching the factory comment');
+select as_user('00000000-0000-0000-0000-0000000000c2');
+do $$ begin begin perform worker_reply_to_separation('40000000-0000-0000-0000-000000000001', 'Not my record at all'); raise exception 'FAIL cross reply'; exception when others then if sqlerrm like 'FAIL%' then raise; end if; raise notice 'ok   another worker cannot reply to my separation'; end; end $$;
+do $$ begin begin update separation_records set factory_comment='tamper'; if found then raise exception 'FAIL worker edited factory comment'; end if; raise notice 'ok   worker cannot edit factory comment'; exception when insufficient_privilege then raise notice 'ok   worker cannot edit factory comment'; end; end $$;
+select as_user('00000000-0000-0000-0000-0000000000b1');
 
 -- 3. workers
 reset role; select as_user('00000000-0000-0000-0000-0000000000c1');

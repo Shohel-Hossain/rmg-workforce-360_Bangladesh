@@ -45,6 +45,11 @@ export async function recordEventAction(_: FormState, fd: FormData): Promise<For
   if (r.ok) { revalidatePath("/employment"); return { ok: true, message: `Event ${r.event.id} recorded as pending. The worker has been notified and may dispute it.` }; }
   return { ok: false, errors: r.errors, message: Object.values(r.errors ?? {}).flat()[0] ?? "Invalid input" };
 }
+export async function replyEventAction(_: FormState, fd: FormData): Promise<FormState> {
+  const a = await actor(); const r = await safe(() => store.replyToEvent(a, obj(fd))); if ("forbidden" in r) return FORBID;
+  if (r.ok) { revalidatePath("/portal"); revalidatePath(`/workers/${a.workerId}`); return { ok: true, message: "Your reply was added to the record." }; }
+  return { ok: false, errors: r.errors, message: Object.values(r.errors ?? {}).flat()[0] ?? "Invalid input" };
+}
 export async function grievanceAction(_: FormState, fd: FormData): Promise<FormState> {
   const a = await actor(); const r = await safe(() => store.submitGrievance(a, obj(fd))); if ("forbidden" in r) return FORBID;
   if (r.ok) { revalidatePath("/grievances"); return { ok: true, message: `Ticket ${r.id} submitted.` }; }
@@ -76,3 +81,27 @@ export async function reportIncidentAction(_: FormState, fd: FormData): Promise<
 }
 export async function replyIncidentAction(fd: FormData) { const a = await actor(); await safe(() => store.replyIncident(a, obj(fd))); revalidatePath("/incidents"); }
 export async function reviewIncidentAction(fd: FormData) { const a = await actor(); await safe(() => store.reviewIncident(a, String(fd.get("id")), String(fd.get("status")) as never)); revalidatePath("/incidents"); revalidatePath("/map"); }
+
+// ---- admin: factories and bulk import ----
+import * as admin from "@/lib/admin-store";
+const report = (r: admin.ImportReport): FormState => {
+  if (!r.ok) return { ok: false, message: r.message };
+  const lines = r.skipped.slice(0, 8).map((s) => `Row ${s.row}: ${s.reason}`);
+  if (r.skipped.length > 8) lines.push(`…and ${r.skipped.length - 8} more skipped rows`);
+  return { ok: r.added > 0 || r.skipped.length === 0, message: `${r.added} added, ${r.skipped.length} skipped.${lines.length ? "\n" + lines.join("\n") : ""}` };
+};
+export async function addFactoryAction(_: FormState, fd: FormData): Promise<FormState> {
+  const a = await actor(); const r = await safe(() => admin.addFactory(a, obj(fd))); if ("forbidden" in r) return FORBID;
+  if (r.ok) { revalidatePath("/admin/factories"); revalidatePath("/factories"); revalidatePath("/map"); return { ok: true, message: `Added ${r.factory.name} (${r.factory.id}). It starts as pending approval.` }; }
+  return { ok: false, errors: r.errors, message: "Please fix the highlighted fields." };
+}
+export async function importFactoriesAction(_: FormState, fd: FormData): Promise<FormState> {
+  const a = await actor(); const r = await safe(() => admin.importFactories(a, String(fd.get("csv") ?? ""))); if ("forbidden" in r) return FORBID;
+  revalidatePath("/admin/factories"); revalidatePath("/factories"); revalidatePath("/map"); return report(r);
+}
+export async function importWorkersAction(_: FormState, fd: FormData): Promise<FormState> {
+  const a = await actor(); const r = await safe(() => admin.importWorkers(a, String(fd.get("csv") ?? ""), fd.get("consent") === "on")); if ("forbidden" in r) return FORBID;
+  revalidatePath("/workers"); return report(r);
+}
+export async function factoryActiveAction(fd: FormData) { const a = await actor(); await safe(() => admin.setFactoryActive(a, String(fd.get("id")), fd.get("active") === "1")); revalidatePath("/admin/factories"); revalidatePath("/factories"); revalidatePath("/map"); }
+export async function factoryApproveAction(fd: FormData) { const a = await actor(); await safe(() => admin.approveFactory(a, String(fd.get("id")))); revalidatePath("/admin/factories"); revalidatePath("/factories"); }

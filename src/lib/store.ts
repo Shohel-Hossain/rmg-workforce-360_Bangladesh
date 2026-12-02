@@ -2,7 +2,7 @@ import { buildDemoDataset, type DemoDataset } from "./demo-data";
 import type { Actor } from "./access";
 import { assertCan, ForbiddenError } from "./rbac";
 import { findDuplicates } from "./duplicates";
-import { workerRegistrationSchema, grievanceSchema, changeRequestSchema, employmentEventSchema, incidentSchema, replySchema } from "./validation";
+import { eventReplySchema, workerRegistrationSchema, grievanceSchema, changeRequestSchema, employmentEventSchema, incidentSchema, replySchema } from "./validation";
 import { DISTRICT_DIVISION } from "./geo";
 import type { EventType, SeparationCategory, Worker, Incident, IncidentStatus } from "./types";
 
@@ -52,7 +52,7 @@ export function recordEvent(a: Actor, raw: unknown) {
   if (sepCat) assertCan(a.role, "separation:write:factory");
   // a factory may only end a job it recorded
   if (sepCat && w.currentFactoryId !== a.factoryId) return { ok: false as const, errors: { workerId: ["Worker is not currently employed at your factory"] } };
-  const ev = { id: `EV-${String(d.events.length + 1).padStart(5, "0")}`, workerId: w.id, factoryId: a.factoryId, type: p.data.type, date: p.data.date, submittedBy: a.name ?? "factory_hr", verification: "pending" as const, notified: true, note: p.data.note, separationCategory: sepCat };
+  const ev = { id: `EV-${String(d.events.length + 1).padStart(5, "0")}`, workerId: w.id, factoryId: a.factoryId, type: p.data.type, date: p.data.date, submittedBy: a.name ?? "factory_hr", verification: "pending" as const, notified: true, note: p.data.note, factoryComment: sepCat ? (p.data.factoryComment || undefined) : undefined, separationCategory: sepCat };
   d.events.push(ev);
   if (p.data.type === "new_joining" || p.data.type === "re_employment") { w.currentFactoryId = a.factoryId; w.status = "employed"; }
   if (sepCat) { w.lastFactoryId = a.factoryId; w.currentFactoryId = null; w.status = "available"; } // never "blacklisted": separation just means available
@@ -64,6 +64,16 @@ export function disputeEvent(a: Actor, eventId: string) {
   if (!e || a.role !== "worker" || e.workerId !== a.workerId) throw new ForbiddenError("Not your record");
   e.verification = "disputed"; log(a, "event.dispute", eventId); notify("Worker dispute", `${eventId} disputed by worker.`);
   return e;
+}
+/** The worker's right of reply on a separation recorded about them. Does not change the factory's comment. */
+export function replyToEvent(a: Actor, raw: unknown) {
+  const p = eventReplySchema.safeParse(raw);
+  if (!p.success) return { ok: false as const, errors: p.error.flatten().fieldErrors };
+  const e = ds().events.find((x) => x.id === p.data.id);
+  if (!e || a.role !== "worker" || e.workerId !== a.workerId) throw new ForbiddenError("Not your record");
+  if (!e.separationCategory) return { ok: false as const, errors: { reply: ["Replies are for separation records"] } };
+  e.workerReply = p.data.reply; log(a, "event.reply", e.id); notify("Worker reply", `${e.id}: the worker added a reply.`);
+  return { ok: true as const };
 }
 export function submitGrievance(a: Actor, raw: unknown) {
   assertCan(a.role, "grievance:submit");

@@ -43,3 +43,6 @@ docs/           setup, deployment, security & readiness checklists, implementati
 
 ## New in phase 2
 Cluster map (`/map`), safety incidents (`/incidents`), 3D factory/garment view (`/factories/:id/3d`), new logo and design. All data is fictional. See `docs/IMPLEMENTATION_REPORT.md`. E2E: start a fresh server with `DEMO_ALLOW_ADMIN=true`, then `NODE_PATH=$(npm root -g) BASE_URL=... node tests/e2e/e2e.cjs`.
+
+## New in phase 3
+Worker avatars, separation comments with worker reply, consent-gated history for hiring factories, admin factory management and CSV import (`/admin/factories`), redesigned home page. Extra e2e: `tests/e2e/e2e2.cjs` (fresh server).

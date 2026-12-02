@@ -11,7 +11,7 @@ const ROUTES: [string, Section][] = [
   ["/dashboard", "dashboard"], ["/analytics", "analytics"], ["/workers/new", "worker-register"], ["/workers", "workers"],
   ["/factories", "factories"], ["/factory-dashboard", "factory-dashboard"], ["/employment", "employment"], ["/separations", "separations"],
   ["/portal", "self-service"], ["/grievances", "grievances"], ["/verification", "verification"], ["/reports", "reports"],
-  ["/stakeholders", "stakeholders"], ["/admin/users", "admin-users"], ["/admin/roles", "admin-roles"], ["/audit", "audit"],
+  ["/stakeholders", "stakeholders"], ["/admin/users", "admin-users"], ["/admin/roles", "admin-roles"], ["/admin/factories", "admin-factories"], ["/audit", "audit"],
   ["/map", "map"], ["/incidents", "incidents"], ["/notifications", "notifications"], ["/settings", "settings"],
 ];
 export function middleware(req: NextRequest) {

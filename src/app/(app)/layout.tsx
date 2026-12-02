@@ -7,15 +7,15 @@ import { DemoBanner } from "@/components/ui";
 import { logout, setLang } from "../actions";
 import { ds } from "@/lib/store";
 import { Logo } from "@/components/brand";
-import { LayoutDashboard, Users, UserPlus, Factory, Briefcase, DoorOpen, UserCog, MessageSquareWarning, BadgeCheck, BarChart3, FileText, Landmark, ShieldCheck, ScrollText, Bell, Settings, Lock, LifeBuoy, MapPinned, Flame, LogOut, Languages, KeyRound, type LucideIcon } from "lucide-react";
+import { LayoutDashboard, Users, UserPlus, Factory, Briefcase, DoorOpen, UserCog, MessageSquareWarning, BadgeCheck, BarChart3, FileText, Landmark, ShieldCheck, ScrollText, Bell, Settings, Lock, LifeBuoy, MapPinned, Flame, LogOut, Languages, KeyRound, type LucideIcon, Building2 } from "lucide-react";
 
 const HREF: Record<Section, string> = {
   dashboard: "/dashboard", workers: "/workers", "worker-register": "/workers/new", factories: "/factories", "factory-dashboard": "/factory-dashboard",
   employment: "/employment", separations: "/separations", "self-service": "/portal", grievances: "/grievances", verification: "/verification",
-  analytics: "/analytics", reports: "/reports", stakeholders: "/stakeholders", "admin-users": "/admin/users", "admin-roles": "/admin/roles",
+  analytics: "/analytics", reports: "/reports", stakeholders: "/stakeholders", "admin-users": "/admin/users", "admin-roles": "/admin/roles", "admin-factories": "/admin/factories",
   audit: "/audit", map: "/map", incidents: "/incidents", notifications: "/notifications", settings: "/settings", privacy: "/privacy", help: "/help",
 };
-const ICON: Record<Section, LucideIcon> = { dashboard: LayoutDashboard, workers: Users, "worker-register": UserPlus, factories: Factory, "factory-dashboard": Factory, employment: Briefcase, separations: DoorOpen, "self-service": UserCog, grievances: MessageSquareWarning, verification: BadgeCheck, analytics: BarChart3, reports: FileText, stakeholders: Landmark, "admin-users": ShieldCheck, "admin-roles": KeyRound, audit: ScrollText, map: MapPinned, incidents: Flame, notifications: Bell, settings: Settings, privacy: Lock, help: LifeBuoy };
+const ICON: Record<Section, LucideIcon> = { dashboard: LayoutDashboard, workers: Users, "worker-register": UserPlus, factories: Factory, "factory-dashboard": Factory, employment: Briefcase, separations: DoorOpen, "self-service": UserCog, grievances: MessageSquareWarning, verification: BadgeCheck, analytics: BarChart3, reports: FileText, stakeholders: Landmark, "admin-users": ShieldCheck, "admin-roles": KeyRound, "admin-factories": Building2, audit: ScrollText, map: MapPinned, incidents: Flame, notifications: Bell, settings: Settings, privacy: Lock, help: LifeBuoy };
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const a = await getActor();

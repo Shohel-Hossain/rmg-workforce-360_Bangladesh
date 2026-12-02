@@ -52,7 +52,8 @@ export function EventForm({ separationOnly = false }: { separationOnly?: boolean
       <Field label="Worker ID" error={err(s, "workerId")}><input name="workerId" placeholder="WR-100123" required className="input" pattern="WR-\d{5,}" /></Field>
       <Field label="Event type" error={err(s, "type")}><select name="type" className="input" required>{opts.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></Field>
       <Field label="Effective date" error={err(s, "date")}><input type="date" name="date" required className="input" /></Field>
-      <div className="md:col-span-3"><Field label="Factual note (no characterisation of conduct)"><textarea name="note" maxLength={1000} rows={2} className="input" /></Field></div>
+      <div className="md:col-span-3"><Field label="Factual note (internal, no characterisation of conduct)"><textarea name="note" maxLength={1000} rows={2} className="input" /></Field></div>
+      {separationOnly && <div className="md:col-span-3"><Field label="Factory comment on this separation (the worker can read, reply to and dispute it)" error={err(s, "factoryComment")}><textarea name="factoryComment" maxLength={500} rows={3} className="input" placeholder="State facts only: dates, notice, settlement status. Do not describe character." /></Field><p className="mt-1 text-xs" style={{ color: "var(--muted)" }}>Another factory sees this only if the worker consents to a verification request. If the worker disputes it, the comment is hidden from other factories until reviewed.</p></div>}
       <div className="md:col-span-3 space-y-2">
         <p className="text-xs" style={{ color: "var(--muted)" }}>Records start as <strong>Pending</strong>. The worker is notified and can acknowledge or dispute. A separation is never automatically treated as misconduct.</p>
         <Msg s={s} /><button disabled={pending} className="btn btn-primary">{pending ? "Submitting…" : "Submit event"}</button>

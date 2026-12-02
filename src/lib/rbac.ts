@@ -70,12 +70,12 @@ export class ForbiddenError extends Error {
 export type Section =
   | "dashboard" | "workers" | "worker-register" | "factories" | "factory-dashboard" | "employment" | "separations"
   | "self-service" | "grievances" | "verification" | "analytics" | "reports" | "stakeholders" | "admin-users"
-  | "admin-roles" | "audit" | "map" | "incidents" | "notifications" | "settings" | "privacy" | "help";
+  | "admin-roles" | "admin-factories" | "audit" | "map" | "incidents" | "notifications" | "settings" | "privacy" | "help";
 
 const COMMON: Section[] = ["notifications", "settings", "privacy", "help"];
 export const ROLE_SECTIONS: Record<RoleCode, Section[]> = {
-  super_admin: ["dashboard", "map", "incidents", "workers", "worker-register", "factories", "employment", "separations", "grievances", "verification", "analytics", "reports", "stakeholders", "admin-users", "admin-roles", "audit", ...COMMON],
-  government_admin: ["dashboard", "map", "incidents", "workers", "factories", "employment", "separations", "grievances", "verification", "analytics", "reports", "stakeholders", "audit", ...COMMON],
+  super_admin: ["dashboard", "map", "incidents", "workers", "worker-register", "factories", "employment", "separations", "grievances", "verification", "analytics", "reports", "stakeholders", "admin-users", "admin-roles", "admin-factories", "audit", ...COMMON],
+  government_admin: ["dashboard", "map", "incidents", "workers", "factories", "admin-factories", "employment", "separations", "grievances", "verification", "analytics", "reports", "stakeholders", "audit", ...COMMON],
   bgmea_admin: ["dashboard", "map", "incidents", "factories", "analytics", "reports", "verification", "stakeholders", ...COMMON],
   bkmea_admin: ["dashboard", "map", "incidents", "factories", "analytics", "reports", "verification", "stakeholders", ...COMMON],
   dife_officer: ["dashboard", "map", "incidents", "factories", "grievances", "analytics", "reports", "stakeholders", ...COMMON],

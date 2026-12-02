@@ -50,6 +50,25 @@ export interface DemoDataset {
 const pad = (n: number, w = 2) => String(n).padStart(w, "0");
 const iso = (y: number, m: number, d: number) => `${y}-${pad(m)}-${pad(d)}`;
 
+
+const SEP_COMMENTS: Partial<Record<EventType, string[]>> = {
+  resignation: ["Resigned to move back to the home district. Notice period served and handover completed.", "Resigned for family reasons. No outstanding issues recorded.", "Resigned to take up work closer to home."],
+  retrenchment: ["Position removed after a reduction in order volume. Notice and dues processed per policy.", "Line closed after a buyer order was cancelled."],
+  contract_expiration: ["Fixed-term contract ended on the agreed date."],
+  factory_closure: ["Unit closed. All workers on the unit were separated on the same date."],
+  termination: ["Terminated after written warnings about attendance.", "Terminated following an attendance review meeting."],
+};
+function sepComment(t: EventType, disputed: boolean, n: number): string | undefined {
+  const pool = SEP_COMMENTS[t]; if (!pool) return undefined;
+  if (disputed) return "Terminated after attendance review. The worker disagrees with the stated reason.";
+  return n % 4 === 0 ? undefined : pool[n % pool.length];
+}
+function workerReplyFor(t: EventType, disputed: boolean, n: number): string | undefined {
+  if (disputed) return "I was on approved leave on the dates mentioned. I have asked for the record to be reviewed.";
+  if (t === "termination" && n % 3 === 0) return "I accept the settlement but the reason given is incomplete.";
+  return undefined;
+}
+
 export function buildDemoDataset(seed = 360, workerCount = 420): DemoDataset {
   const rnd = mulberry32(seed);
   const pick = <T,>(a: readonly T[]) => a[Math.floor(rnd() * a.length)];
@@ -136,6 +155,8 @@ export function buildDemoDataset(seed = 360, workerCount = 420): DemoDataset {
         addEv({
           workerId: id, factoryId: f.id, type: sepType, date: idxToDate(job.end), submittedBy: "factory_hr",
           verification: disputed ? "disputed" : rnd() < 0.8 ? "verified" : "pending", notified: true,
+          factoryComment: sepComment(sepType, disputed, Number(id.slice(3)) + j),
+          workerReply: workerReplyFor(sepType, disputed, Number(id.slice(3)) + j),
           separationCategory: sepType === "resignation" ? "voluntary_resignation" : sepType === "retrenchment" ? "retrenchment" : sepType === "contract_expiration" ? "contract_expiration" : sepType === "factory_closure" ? "factory_closure" : "termination",
         });
         lastFactory = f.id;

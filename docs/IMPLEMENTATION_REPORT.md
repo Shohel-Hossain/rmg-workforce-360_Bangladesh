@@ -34,6 +34,15 @@ Date: 2026-12-01 · Scope: phases 1–10 of the master prompt, delivered as a **
 - **Tests**: 61 vitest tests pass; RLS suite passes on stubbed Postgres (incl. 11 incident tests); Playwright e2e 29 checks pass on a freshly started server with `DEMO_ALLOW_ADMIN=true` (reusing a server causes duplicate-registration noise). `tsc`, lint and build clean.
 - **Honest limits**: all incidents and positions are fictional; no real DIFE/Accord/Alliance data is used or implied; 3D is generated from self-declared figures; the production Supabase repository layer is still unwired; map labels and the new pages are not translated to Bangla beyond nav; WebGL verified only with software rendering.
 
+## Phase 3 additions: photos, separation comments, admin import, new home page
+- **Worker photos**: deterministic illustrated avatars (no real people, no external requests) in the registry, profile, ID card and worker portal. Real photos need consent and private storage.
+- **Separation comment and worker reply**: the factory records a short factual comment when a worker leaves; the worker can read it, add a reply and dispute it. Migration `0005_separation_comments.sql` adds `factory_comment` / `worker_reply`, `worker_reply_to_separation()` and `consented_separations()`.
+- **Policy change (deliberate)**: with the worker's consent, a hiring factory now sees the previous separation category and the previous factory's comment next to the worker's reply. Internal notes and settlement are never shared. While a record is disputed its comment is hidden. Without consent nothing is visible. There is still no blacklist, score or "do not hire" flag. Unit test and 6 RLS tests cover this.
+- **Admin factories and import** (`/admin/factories`): add a factory (starts pending, membership never auto-verified), approve, deactivate, CSV import of factories and workers (500 rows max, per-row errors, duplicates skipped not merged, consent attestation required for workers).
+- **Home page** redesigned: worker ID preview, career journey, bento features, fairness commitments.
+- **Tests**: 73 vitest, RLS suite incl. new separation tests, e2e 29 (phase 1) + 11 (phase 2, `tests/e2e/e2e2.cjs`) on a fresh server.
+- **Known gaps**: the seed SQL does not include comments; demo names and avatar genders can mismatch because names are drawn independently; the comment is free text with no moderation, so a legal and HR review of wording rules is needed before real use.
+
 ## NOT done / known gaps (read before relying on this)
 **Critical**
 1. **Production data layer is not wired.** Pages read from the in-memory demo store. In `production` mode there is no sign-in (`getActor()` returns null). Needed: Supabase Auth session → role/factory/worker scope, and a repository layer that replaces `src/lib/store.ts` + `access.ts` reads/writes with Supabase queries (RLS already enforces scope), plus audit writes via `log_audit`. This is the main remaining work.
@@ -42,9 +51,9 @@ Date: 2026-12-01 · Scope: phases 1–10 of the master prompt, delivered as a **
 **Features requested but missing or partial**
 - Document/photo upload (UI says unavailable; validator and DB constraints exist). Grievance attachments same.
 - Map: built (offline Natural Earth outline). Factory positions are fictional and placed near district centres; real positions need verified geocoding.
-- Admin panel: no UI to create/approve factories, manage organizations, create users or edit system settings (settings are read-only; roles are code-defined by design). Worker and correction approval exist.
+- Admin panel: factory add / approve / deactivate and CSV import (factories, workers) now exist. Still missing: managing organisations, creating users, editing system settings (read-only; roles are code-defined by design).
 - Separation form lacks "mutual separation" and "other/under review" choices (they exist in the DB enum), and UI does not yet expose notice info, supporting docs, review notes or correction history.
-- Training records are a table only; no UI to add them. Profile photo not implemented.
+- Training records are a table only; no UI to add them. Worker photos are illustrated placeholders generated from the ID; real photo upload (consent, private storage, review) is not built.
 - Profile update requests apply only as an approval record; the approved value is not yet written to the worker row in demo mode.
 - Worker ID card PDF is via browser print, not generated server-side.
 - Bangla translation covers navigation and portal headings only; forms and tables are English.

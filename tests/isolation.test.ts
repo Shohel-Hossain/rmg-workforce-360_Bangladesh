@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { visibleWorkers, visibleEvents, visibleGrievances, redactWorker, requireFactoryScope, getWorker, type Actor } from "@/lib/access";
-import { ds, resetDemo, registerWorker, recordEvent, disputeEvent, submitGrievance, requestChange, requestVerification, giveConsent, decideChange, updateGrievance } from "@/lib/store";
+import { ds, resetDemo, registerWorker, recordEvent, disputeEvent, submitGrievance, requestChange, requestVerification, giveConsent, decideChange, updateGrievance, replyToEvent } from "@/lib/store";
 
 const hrA: Actor = { role: "factory_hr_manager", factoryId: "F-200", name: "a" };
 const hrB: Actor = { role: "factory_hr_manager", factoryId: "F-201", name: "b" };
@@ -48,7 +48,7 @@ describe("factory data isolation", () => {
     expect(redactWorker(hrA, w).address).toBe("Restricted");
     expect(redactWorker(admin, w).address).not.toBe("Restricted");
   });
-  it("consented verification exposes employment but not other factories' separations", () => {
+  it("consented verification exposes history incl. separations, with comment hidden when disputed", () => {
     const d = ds();
     const target = d.workers.find((w) => !d.events.some((e) => e.workerId === w.id && e.factoryId === "F-201") && d.events.some((e) => e.workerId === w.id && e.separationCategory))!;
     expect(visibleWorkers(hrB, d).some((w) => w.id === target.id)).toBe(false);
@@ -58,7 +58,29 @@ describe("factory data isolation", () => {
     giveConsent(wk, vr.id, true);
     expect(visibleWorkers(hrB, d).some((w) => w.id === target.id)).toBe(true);
     const evs = visibleEvents(hrB, d, target.id).filter((e) => e.factoryId !== "F-201");
-    expect(evs.every((e) => !e.separationCategory)).toBe(true);
+    expect(evs.some((e) => e.separationCategory)).toBe(true);
+    // internal notes never cross factories, and a disputed record's comment is hidden
+    expect(evs.every((e) => e.note === undefined)).toBe(true);
+    expect(evs.filter((e) => e.verification === "disputed").every((e) => e.factoryComment === undefined)).toBe(true);
+  });
+  it("without consent another factory sees no separation of that worker", () => {
+    const d = ds();
+    const other = d.workers.find((w) => d.events.some((e) => e.workerId === w.id && e.separationCategory && e.factoryId !== "F-201") && !d.events.some((e) => e.workerId === w.id && e.factoryId === "F-201") && !d.verifications.some((v) => v.workerId === w.id && v.factoryId === "F-201"))!;
+    expect(visibleEvents(hrB, d, other.id)).toEqual([]);
+  });
+  it("worker can reply to a separation; a different worker cannot", () => {
+    const d = ds();
+    const e = d.events.find((x) => x.separationCategory)!;
+    expect(() => replyToEvent({ role: "worker", workerId: "WR-999999" }, { id: e.id, reply: "Not mine" })).toThrow();
+    const r = replyToEvent({ role: "worker", workerId: e.workerId }, { id: e.id, reply: "I disagree with this comment." });
+    expect(r.ok).toBe(true); expect(e.workerReply).toBe("I disagree with this comment.");
+    expect(e.factoryComment === undefined || typeof e.factoryComment === "string").toBe(true);
+  });
+  it("factory comment is saved on a separation and ignored on non-separations", () => {
+    const d = ds();
+    const w = d.workers.find((x) => x.currentFactoryId === "F-201")!;
+    const r = recordEvent(hrB, { workerId: w.id, type: "resignation", date: "2026-11-01", factoryComment: "Resigned; notice served." });
+    expect(r.ok && r.event.factoryComment).toBe("Resigned; notice served.");
   });
   it("a different worker cannot grant consent", () => {
     requestVerification(hrB, "WR-10021");

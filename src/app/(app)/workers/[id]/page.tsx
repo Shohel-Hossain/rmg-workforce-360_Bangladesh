@@ -7,6 +7,8 @@ import { can } from "@/lib/rbac";
 import { PageHeader, Card, StatusBadge, Pill, Notice, humanize, Empty } from "@/components/ui";
 import { verifyWorkerAction } from "@/app/actions";
 import { getActor } from "@/lib/session";
+import { Avatar } from "@/components/avatar";
+import { ReplyForm } from "@/components/reply-form";
 
 export default async function WorkerProfile({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -32,7 +34,10 @@ export default async function WorkerProfile({ params }: { params: Promise<{ id: 
         </>} />
       <div className="grid gap-4 lg:grid-cols-3">
         <Card className="lg:col-span-1">
-          <h2 className="mb-2 font-semibold">Personal information</h2>
+          <div className="mb-3 flex items-center gap-3">
+            <Avatar id={w.id} gender={w0.gender} size={72} />
+            <div><h2 className="font-semibold">Personal information</h2><p className="text-xs" style={{ color: "var(--muted)" }}>Illustrated placeholder portrait. Real photos need the worker&apos;s consent and are not enabled in demo mode.</p></div>
+          </div>
           <dl className="grid grid-cols-2 gap-y-1 text-sm">
             {([["Designation", w.designation], ["Department", w.department], ["Experience", `${w.experienceYears} years`], ["Status", humanize(w.status)], ["Last factory", last], ["District", w.district], ["Registered", w.registeredAt], ["Date of birth", w.dob], ["Contact", w.phone], ["Address", w.address], ["Gender", w.gender ?? "Restricted"], ["Education", w.education]] as [string, string][]).map(([k, v]) => (<div key={k} className="contents"><dt style={{ color: "var(--muted)" }}>{k}</dt><dd className="font-medium">{v}</dd></div>))}
           </dl>
@@ -55,8 +60,17 @@ export default async function WorkerProfile({ params }: { params: Promise<{ id: 
         <Card className="lg:col-span-2">
           <h2 className="mb-2 font-semibold">Separation history</h2>
           {seps.length === 0 ? <p className="text-sm">No separations visible to you.</p> : (
-            <table className="tbl"><thead><tr><th>Date</th><th>Category</th><th>Factory</th><th>Settlement</th><th>Status</th></tr></thead><tbody>
-              {seps.map((e) => (<tr key={e.id}><td>{e.date}</td><td>{humanize(e.separationCategory!)}</td><td>{fname(e.factoryId)}</td><td>{can(a.role, "separation:settlement:view") || a.role === "worker" ? "Not recorded (demo)" : "Restricted"}</td><td><StatusBadge status={e.verification} /></td></tr>))}</tbody></table>)}
+            <ul className="space-y-3">
+              {seps.map((e) => (
+                <li key={e.id} className="rounded-lg border p-3 text-sm" style={{ borderColor: "var(--border)" }}>
+                  <div className="flex flex-wrap items-center gap-2"><span className="font-mono text-xs" style={{ color: "var(--muted)" }}>{e.date}</span><span className="font-semibold">{humanize(e.separationCategory!)}</span><span>· {fname(e.factoryId)}</span><StatusBadge status={e.verification} /></div>
+                  <p className="mt-1 text-xs" style={{ color: "var(--muted)" }}>Settlement: {can(a.role, "separation:settlement:view") || a.role === "worker" ? "Not recorded (demo)" : "Restricted"}</p>
+                  {e.factoryComment ? <blockquote className="mt-2 border-l-2 pl-3" style={{ borderColor: "var(--border-strong)" }}><span className="text-xs font-semibold">Factory comment</span><p>{e.factoryComment}</p></blockquote>
+                    : e.verification === "disputed" ? <p className="mt-2 text-xs text-orange-900">The factory comment is hidden from other factories while the worker&apos;s dispute is reviewed.</p> : <p className="mt-2 text-xs" style={{ color: "var(--muted)" }}>No factory comment was recorded.</p>}
+                  {e.workerReply && <blockquote className="mt-2 border-l-2 border-emerald-600 pl-3"><span className="text-xs font-semibold">Worker reply</span><p>{e.workerReply}</p></blockquote>}
+                  {a.role === "worker" && <ReplyForm id={e.id} />}
+                </li>))}
+            </ul>)}
           <div className="mt-2"><Notice>A separation is a neutral record. It is not a finding of misconduct and carries no score.</Notice></div>
         </Card>
         <Card><h2 className="mb-2 font-semibold">Verification records</h2>{vrs.length === 0 ? <p className="text-sm">None.</p> : <ul className="space-y-1 text-sm">{vrs.map((v) => <li key={v.id}>{v.id} · {fname(v.factoryId)} · {v.status} · consent {v.consent ? "given" : "not given"}</li>)}</ul>}</Card>
