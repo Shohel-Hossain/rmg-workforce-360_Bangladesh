@@ -7,6 +7,9 @@ import { OUTLINE, DISTRICT_LABELS, RINGS, project } from "@/lib/mapgeo";
 import { buildMapPoints } from "@/lib/mapdata";
 import { Hero3D, LazyGarment, LiveFactory } from "@/components/home-3d-loader";
 import { RecordDemo } from "@/components/record-demo";
+import { CardPlayground } from "@/components/card-playground";
+import { RoleLens } from "@/components/role-lens";
+import QRCode from "qrcode";
 import { CountUp } from "@/components/count-up";
 import { HeroCopy } from "@/components/hero-copy";
 import { ds } from "@/lib/store";
@@ -25,10 +28,11 @@ const DEMO_ROLES: [string, string, string][] = [
 const NEVER = ["A blacklist, a ranking or an employability score", "A comment the worker cannot read or answer", "A factory seeing history the worker did not allow", "A safety report presented as a finding before it is verified"];
 const ALWAYS = ["A neutral category for every separation", "The worker's reply shown beside the factory's comment", "A visible Disputed label while a record is under review", "The factory's right of reply on every safety report"];
 
-export default function Landing() {
+export default async function Landing() {
   const d = ds();
   const points = buildMapPoints(null, d, "aggregate", project);
   const roles = DEMO_ROLES.filter(([r]) => demoRoleAllowed(r));
+  const demoQr = await QRCode.toDataURL("https://example.invalid/demo-card", { margin: 1, width: 240 });
   const stats: [number, string, string][] = [[d.factories.length, "fictional factories", "#3F5FB8"], [d.workers.length, "worker records", "#C8372D"], [new Set(d.factories.map((f) => f.division)).size, "divisions covered", "#E7A117"], [d.incidents.length, "safety reports, each with a status", "#0B7F56"]];
   return (
     <div>
@@ -73,6 +77,8 @@ export default function Landing() {
           <div className="mt-10"><RecordDemo /></div>
         </section>
 
+        <section aria-label="Factory ID cards" className="mx-auto max-w-6xl px-4 pb-24"><CardPlayground qr={demoQr} /></section>
+
         <section className="mx-auto max-w-6xl px-4 pb-20">
           <h2 className="font-display text-4xl font-extrabold leading-tight text-[var(--text)] sm:text-5xl">What you can open</h2>
           <ul className="mt-8 divide-y border-y" style={{ borderColor: "var(--border-strong)" }}>
@@ -91,6 +97,12 @@ export default function Landing() {
                 </div>
               </li>))}
           </ul>
+        </section>
+
+        <section aria-label="Who sees what" className="mx-auto max-w-6xl px-4 pb-20">
+          <h2 className="font-display text-4xl font-extrabold leading-tight text-[var(--text)] sm:text-5xl">Four seats, one platform</h2>
+          <p className="mt-3 max-w-2xl text-[15px]" style={{ color: "var(--muted)" }}>Pick who you are and see what you can and cannot see.</p>
+          <div className="mt-8"><RoleLens /></div>
         </section>
 
         <section className="mx-auto max-w-6xl px-4 pb-20">

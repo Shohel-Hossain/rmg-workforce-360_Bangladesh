@@ -134,3 +134,9 @@ A language toggle already switched the navigation. The main working screens now 
 **Still English:** text inside the body of pages that is composed from data (for example sentences with counts), the incident and grievance detail text written by users (by design, it stays in the language it was written), server-side validation messages, separation category names inside forms, the privacy and help documents, and the landing page body below the hero. The Bangla wording is machine-assisted and not reviewed by a native translator or labour-law specialist.
 
 **Verified:** 102 unit tests, e2e 29, 17, 15, 13, 10 and 9 checks on fresh servers, RLS suite, tsc and lint clean.
+
+## Phase 8: more interactive landing page
+
+Two new interactive sections: (1) "Every factory prints its own ID": pick one of three fictional factories and the same fictional worker's ID card is re-printed in that factory's name and colour; click the card to turn it over (CSS 3D flip, no animation under reduced motion). (2) "Four seats, one platform": a keyboard-operable tab set (arrow keys) showing what a worker, factory HR, inspector and researcher can and cannot see, matching the rules enforced in the app. Both use fictional data and no network calls.
+
+**Verified:** e2e7 (11 checks: factory switch, card flip, tabs, arrow keys, no overflow at desktop and phone width, no page errors); screenshots checked in light, dark and phone width; all earlier suites still pass.
