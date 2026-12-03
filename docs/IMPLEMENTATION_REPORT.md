@@ -120,3 +120,11 @@ Each factory issues worker ID cards in its own name (`/workers/[id]/card`). The 
 **Not built:** card design editing per factory (logo upload, colours), batch printing, and a lost-card flow. The accent colour comes from a fixed palette by factory ID.
 
 **Verified:** 98 unit tests, e2e5 (10 checks) on a fresh server, screenshot of the card checked.
+
+## Phase 7: Bangla screens
+
+A language toggle already switched the navigation. The main working screens now follow it too: factory dashboard (figures, completeness, quick links), worker registry headers, the registration and profile forms (every field label and section heading), the ID card (front and back labels and stamps), the live safety feed and the print button. Implementation: `src/lib/i18n-ui.ts` (English to Bangla by string, falls back to English so a gap never breaks a page) and `LangProvider` in the app layout for client components. A unit test fails if any form label or heading lacks a Bangla translation.
+
+**Not translated yet:** the other pages (incidents list and detail, employment, separations, grievances, analytics, admin, reports, privacy, help), server-side validation messages, and status and category names (for example "Resignation", "Verified"). The landing page has its own earlier Bangla toggle for the hero text only. The Bangla wording was written by me and has not been reviewed by a native-speaking translator or a labour-law specialist; have it reviewed before real use.
+
+**Verified:** 101 unit tests, e2e6 (6 checks) plus all earlier e2e suites on fresh servers, RLS suite, tsc and lint clean.

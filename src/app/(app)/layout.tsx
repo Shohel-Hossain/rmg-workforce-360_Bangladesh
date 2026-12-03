@@ -4,6 +4,7 @@ import { getActor, APP_MODE } from "@/lib/session";
 import { ROLE_LABELS, ROLE_SECTIONS, type Section } from "@/lib/rbac";
 import { getT, type Key } from "@/lib/i18n";
 import { DemoBanner } from "@/components/ui";
+import { LangProvider } from "@/components/lang-context";
 import { logout, setLang } from "../actions";
 import { ds } from "@/lib/store";
 import { Logo } from "@/components/brand";
@@ -47,7 +48,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
             <form action={logout}><button className="btn" type="submit"><LogOut size={16} aria-hidden />{t("logout")}</button></form>
           </div>
         </header>
-        <main id="main" className="p-4 md:p-6">{children}</main>
+        <main id="main" className="p-4 md:p-6"><LangProvider lang={lang}>{children}</LangProvider></main>
       </div>
     </div>
   );

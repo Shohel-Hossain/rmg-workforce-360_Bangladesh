@@ -1,10 +1,13 @@
 "use client";
 import { useActionState, startTransition, useEffect, useRef, type FormEvent } from "react";
-import { Field, Notice } from "@/components/ui";
+import { Field as UiField, Notice } from "@/components/ui";
+import { useTx } from "@/components/lang-context";
+import type { ReactNode } from "react";
 import { registerWorkerAction, updateWorkerProfileAction, issueIdCardAction, recordEventAction, grievanceAction, changeRequestAction, verificationRequestAction, reportIncidentAction, type FormState } from "@/app/actions";
 import { DISTRICTS } from "@/lib/geo";
 import { ImagePick } from "@/components/image-pick";
 import { photoKey } from "@/components/worker-photo";
+function Field({ label, error, children }: { label: string; error?: string; children: ReactNode }) { const t = useTx(); return <UiField label={t(label)} error={error}>{children}</UiField>; }
 
 function Msg({ s }: { s: FormState }) {
   if (!s?.message) return null;
@@ -18,7 +21,7 @@ export function RegisterWorkerForm({ departments }: { departments: string[] }) {
   const [s, action, pending] = useActionState(registerWorkerAction, undefined);
   const photo = useRef<string | null>(null);
   useEffect(() => { if (s?.ok && s.workerId && photo.current) { try { sessionStorage.setItem(photoKey(s.workerId), photo.current); } catch { /* storage blocked */ } } }, [s]);
-  const H = ({ children }: { children: string }) => <h3 className="md:col-span-2 border-b pt-2 font-display text-base font-extrabold" style={{ borderColor: "var(--border)" }}>{children}</h3>;
+  const H = ({ children }: { children: string }) => { const t = useTx(); return <h3 className="md:col-span-2 border-b pt-2 font-display text-base font-extrabold" style={{ borderColor: "var(--border)" }}>{t(children)}</h3>; };
   return (
     <form onSubmit={submit(action)} className="card grid gap-4 p-5 md:grid-cols-2" noValidate>
       <H>Identity</H>
@@ -68,6 +71,7 @@ export function RegisterWorkerForm({ departments }: { departments: string[] }) {
 
 /** Completes or corrects a profile. Empty fields leave the stored value unchanged. */
 export function EditProfileForm({ id, have }: { id: string; have: { photo: boolean; nidFront: boolean; nidBack: boolean; nid: boolean } }) {
+  const t = useTx();
   const [s, action, pending] = useActionState(updateWorkerProfileAction, undefined);
   const photo = useRef<string | null>(null);
   useEffect(() => { if (s?.ok && photo.current) { try { sessionStorage.setItem(photoKey(id), photo.current); } catch { /* storage blocked */ } } }, [s, id]);
@@ -87,7 +91,7 @@ export function EditProfileForm({ id, have }: { id: string; have: { photo: boole
       {!have.photo && <ImagePick kind="photo" name="photo" label="Profile photo" onPhoto={(u) => { photo.current = u; }} />}
       {!have.nidFront && <ImagePick kind="doc" name="nidFront" label="NID card, front" error={err(s, "nidFront")} />}
       {!have.nidBack && <ImagePick kind="doc" name="nidBack" label="NID card, back" error={err(s, "nidBack")} />}
-      <Msg s={s} /><button disabled={pending} className="btn btn-primary" type="submit">{pending ? "Saving…" : "Save profile"}</button>
+      <Msg s={s} /><button disabled={pending} className="btn btn-primary" type="submit">{pending ? t("Saving…") : t("Save profile")}</button>
     </form>
   );
 }
@@ -163,13 +167,14 @@ export function IncidentForm({ factories }: { factories?: { id: string; name: st
 }
 
 export function IssueCardForm({ id, renew }: { id: string; renew: boolean }) {
+  const t = useTx();
   const [s, action, pending] = useActionState(issueIdCardAction, undefined);
   return (
     <form onSubmit={submit(action)} className="card mt-4 grid gap-3 p-4 text-sm print:hidden">
       <input type="hidden" name="workerId" value={id} />
       <Field label="Valid for" error={err(s, "months")}><select name="months" className="input" defaultValue="12"><option value="6">6 months</option><option value="12">12 months</option><option value="24">24 months</option></select></Field>
       <p className="text-xs" style={{ color: "var(--muted)" }}>The card is printed in your factory&apos;s name. {renew ? "This replaces the current card." : ""} Blood group and emergency contact print only if they are on the profile.</p>
-      <Msg s={s} /><button disabled={pending} className="btn btn-primary" type="submit">{pending ? "Issuing…" : renew ? "Issue a new card" : "Issue ID card"}</button>
+      <Msg s={s} /><button disabled={pending} className="btn btn-primary" type="submit">{pending ? t("Issuing…") : renew ? t("Issue a new card") : t("Issue ID card")}</button>
     </form>
   );
 }
