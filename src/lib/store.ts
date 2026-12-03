@@ -176,7 +176,7 @@ export function reportIncident(a: Actor, raw: unknown) {
   const inc: Incident = {
     id: `INC-${String(d.incidents.length + 1).padStart(4, "0")}`, factoryId, date: p.data.date, kind: p.data.kind, severity: p.data.severity,
     status: "reported", source: a.factoryId ? "factory_self_report" : "inspection", floor: p.data.floor, injuries: p.data.injuries, fatalities: p.data.fatalities,
-    summary: p.data.summary, cause: null, remediation: [], reply: null,
+    summary: p.data.summary, cause: null, remediation: [], reply: null, reportedAt: new Date().toISOString(),
   };
   d.incidents.unshift(inc); log(a, "incident.report", inc.id); notify("Incident reported", `${inc.id} recorded as reported (not yet verified).`);
   return { ok: true as const, incident: inc };

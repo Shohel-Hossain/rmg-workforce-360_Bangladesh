@@ -5,11 +5,12 @@ import { Avatar } from "@/components/avatar";
 import { ClusterMap } from "@/components/cluster-map";
 import { OUTLINE, DISTRICT_LABELS, RINGS, project } from "@/lib/mapgeo";
 import { buildMapPoints } from "@/lib/mapdata";
-import { Hero3D, LazyGarment } from "@/components/home-3d-loader";
+import { Hero3D, LazyGarment, LiveFactory } from "@/components/home-3d-loader";
 import { RecordDemo } from "@/components/record-demo";
 import { CountUp } from "@/components/count-up";
 import { HeroCopy } from "@/components/hero-copy";
 import { ds } from "@/lib/store";
+import { publicPulse } from "@/lib/feed";
 import { APP_MODE } from "@/lib/session";
 import { demoLogin } from "./actions";
 import { demoRoleAllowed } from "@/lib/demo-config";
@@ -33,7 +34,7 @@ export default function Landing() {
     <div>
       {APP_MODE === "demo" && <DemoBanner />}
       <div className="weave relative overflow-hidden">
-        <header className="relative mx-auto flex max-w-6xl items-center justify-between px-4 py-4">
+        <header className="relative z-10 mx-auto flex max-w-6xl items-center justify-between px-4 py-4">
           <Logo />
           <nav className="flex items-center gap-5 text-sm font-semibold" style={{ color: "var(--text)" }}><Link href="/privacy" className="hidden hover:underline sm:inline">Privacy</Link><Link href="/help" className="hidden hover:underline sm:inline">Help</Link><Link className="btn btn-primary" href="/login">Sign in</Link></nav>
         </header>
@@ -63,6 +64,10 @@ export default function Landing() {
           </div>
         </section>
 
+        <section aria-label="Live safety reports" className="py-16 sm:py-20" style={{ background: "#18264A" }}>
+          <div className="mx-auto max-w-6xl px-4"><LiveFactory initial={publicPulse(d)} /></div>
+        </section>
+
         <section className="mx-auto max-w-6xl px-4 py-20">
           <h2 className="max-w-2xl font-display text-4xl font-extrabold leading-tight text-[var(--text)] sm:text-5xl">A worker&apos;s career, stitched into one record</h2>
           <div className="mt-10"><RecordDemo /></div>
@@ -73,7 +78,7 @@ export default function Landing() {
           <ul className="mt-8 divide-y border-y" style={{ borderColor: "var(--border-strong)" }}>
             {[
               { Icon: MapPinned, c: "#2F4FA3", t: "Every factory on one map", d: "See where garment factories cluster across Bangladesh, zoom into a belt, and switch to the safety layer for fires, hazards and violations by place and year.", href: "/login", cta: "Open the map" },
-              { Icon: Flame, c: "#C8372D", t: "Safety, with the facts attached", d: "Each report shows its source and status, and the factory can reply. Nothing is called a finding until it is verified.", href: "/login", cta: "See incidents" },
+              { Icon: Flame, c: "#C8372D", t: "Safety, with the facts attached", d: "A report filed by one factory shows up for the others within seconds, with its source and status. The factory can reply. Nothing is called a finding until it is verified.", href: "/login", cta: "See incidents" },
               { Icon: Box, c: "#0B7F56", t: "Walk around a factory in 3D", d: "Floors, exits and sprinklers drawn from declared figures, with incident markers on the floor they happened.", href: "/login", cta: "Open a factory", garment: true },
               { Icon: Handshake, c: "#E7A117", t: "Rights and language built in", d: "Reply, dispute and appeal on every record, in a mobile-first portal in Bangla and English.", href: "/privacy", cta: "Read the policy" },
             ].map(({ Icon, c, t, d: desc, href, cta, garment }) => (

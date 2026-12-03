@@ -50,6 +50,8 @@ export interface Incident {
   id: string; factoryId: string; date: string; kind: IncidentKind; severity: Severity; status: IncidentStatus; source: IncidentSource;
   floor: number; injuries: number; fatalities: number; summary: string; cause: string | null;
   remediation: { item: string; due: string; done: boolean }[]; reply: string | null;
+  /** ISO timestamp set when the report is entered; seeded records only have `date`. */
+  reportedAt?: string;
 }
 export const INCIDENT_CLASS: Record<IncidentKind, IncidentClass> = {
   fire: "incident", structural: "incident", machinery: "incident", chemical: "incident", electrical: "incident",

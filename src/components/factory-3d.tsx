@@ -13,7 +13,7 @@ const SEV_COLOR: Record<Severity, string> = { near_miss: "#F5B7AE", minor: "#E87
 const DEPTS = ["Packing & dispatch", "Finishing", "Sewing", "Sewing", "Cutting", "Quality", "Sewing", "Washing", "Sample room"];
 const hash = (s: string) => { let h = 0; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return Math.abs(h); };
 
-function Building({ m, explode, layers, selectedFloor, onFloor, onMarker }: { m: Model3D; explode: number; layers: { exits: boolean; sprinklers: boolean; incidents: boolean }; selectedFloor: number | null; onFloor: (f: number) => void; onMarker: (id: string | null) => void }) {
+export function Building({ m, explode, layers, selectedFloor, onFloor, onMarker, markerScale = 1 }: { markerScale?: number; m: Model3D; explode: number; layers: { exits: boolean; sprinklers: boolean; incidents: boolean }; selectedFloor: number | null; onFloor: (f: number) => void; onMarker: (id: string | null) => void }) {
   const W = Math.min(13, Math.max(7, 5 + m.workers / 900)), D = 5, FH = 1;
   const gap = explode * 0.9;
   const windows = useMemo(() => Array.from({ length: Math.floor(W / 0.9) }, (_, i) => -W / 2 + 0.7 + i * 0.9), [W]);
@@ -58,7 +58,7 @@ function Building({ m, explode, layers, selectedFloor, onFloor, onMarker }: { m:
         const x = -W / 2 + 1 + (h % 100) / 100 * (W - 2), z = -D / 2 + 1 + ((h >> 7) % 100) / 100 * (D - 2);
         return (
           <mesh key={inc.id} ref={(el) => { if (el) marks.current[i] = el; }} position={[x, f * (FH + gap) + FH + 0.35, z]} onPointerOver={() => onMarker(inc.id)} onPointerOut={() => onMarker(null)}>
-            <coneGeometry args={[0.2, 0.5, 16]} /><meshStandardMaterial color={SEV_COLOR[inc.severity]} emissive={SEV_COLOR[inc.severity]} emissiveIntensity={0.7} />
+            <coneGeometry args={[0.2 * markerScale, 0.5 * markerScale, 16]} /><meshStandardMaterial color={SEV_COLOR[inc.severity]} emissive={SEV_COLOR[inc.severity]} emissiveIntensity={0.7} />
           </mesh>
         );
       })}

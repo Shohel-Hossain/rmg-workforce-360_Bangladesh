@@ -35,3 +35,9 @@ Legend: ✅ done and tested · 🟡 partly / needs production config · ⬜ not 
 - [x] Document access log is insert-only, default-deny (tested).
 - [ ] Production: set `NID_HASH_SALT` (or use an HMAC key from a secret manager), enable storage encryption at rest, define retention and deletion for documents, add malware scanning, and show a document-view notice to the worker.
 - [ ] Production: re-validate file signatures (magic bytes) server-side before storing.
+
+## Live safety feed (phase 5)
+- [x] Feed API requires sign-in, is rate-limited, and returns only the reduced fields (tested).
+- [x] Unreviewed anonymous worker reports and inspection drafts are hidden from other factories (tested).
+- [x] Public pulse returns counts only (tested).
+- [ ] Production: back the feed with Supabase Realtime on a security-invoker view; keep the same field list and the same visibility rule in SQL, with an RLS test.

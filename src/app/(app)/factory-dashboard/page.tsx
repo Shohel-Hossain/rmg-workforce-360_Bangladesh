@@ -4,6 +4,7 @@ import { computeFactory, profileQuality } from "@/lib/stats";
 import { PageHeader, Stat, Notice, Card } from "@/components/ui";
 import { notFound } from "next/navigation";
 import Link from "next/link";
+import { LiveIncidentFeed } from "@/components/live-feed";
 export const metadata = { title: "Factory Dashboard" };
 export default async function FactoryDashboard() {
   const a = await requireSection("factory-dashboard");
@@ -17,6 +18,7 @@ export default async function FactoryDashboard() {
       <Stat label="Registered workers (on record)" value={s.totalRegistered} /><Stat label="Currently employed" value={s.currentlyEmployed} /><Stat label="New joinings" value={s.newJoinings} /><Stat label="Resignations" value={s.resignations} />
       <Stat label="Retrenchments" value={s.retrenchments} /><Stat label="Terminations" value={s.terminations} /><Stat label="Vacancies (declared)" value={s.vacancies} /><Stat label="Pending verification requests" value={s.pendingVerification} />
     </div>
+    <div className="mt-4"><LiveIncidentFeed /></div>
     <Card className="mt-4">
       <div className="flex flex-wrap items-end justify-between gap-2"><h2 className="font-display text-lg font-extrabold">Worker records: completeness</h2><Link className="btn btn-primary" href="/workers/new">Register worker</Link></div>
       <p className="mt-1 text-sm" style={{ color: "var(--muted)" }}>Covers workers employed at or registered by your factory. A data-quality aid for HR: it is not a rating of any worker and other factories never see it.</p>

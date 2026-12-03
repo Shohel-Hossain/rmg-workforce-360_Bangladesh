@@ -94,3 +94,17 @@ Date: 2026-12-01 · Scope: phases 1–10 of the master prompt, delivered as a **
 **Verification run on this build:** tsc and lint clean; 83 unit tests; RLS suite (including NID uniqueness and the access log); production build; e2e 29, 17 and 14 checks on fresh servers.
 
 **Phase 4b: complete a profile later.** On a worker profile, HR of the employing or registering factory can open "Complete this profile" and add a missing NID number, parents, addresses, emergency contact, photo or NID images. Blank fields keep stored values; a taken NID is refused; the change is audit-logged. Verified: 85 unit tests, lint, build, e2e3 (15 checks) on a fresh server.
+
+## Phase 5: live safety feed and landing control room
+
+**Live feed.** Signed-in factory roles (owner, HR) and reviewers see a live safety feed on `/incidents` and `/factory-dashboard`. When any factory files a report it appears for the others within about 5 seconds (polling `/api/incidents/feed`), marked NEW, with its status.
+
+**What other factories see:** factory name, district, type, severity, date, status and whether the factory replied. Not the free-text summary, not injury or fatality counts, not worker detail. Every item shows its status, and a report is never presented as a finding before it is verified. Anonymous worker reports and inspection drafts that nobody has reviewed are not shown to other factories (the owning factory and reviewers still see them). Researchers and workers get no feed.
+
+**Landing page.** A new "control room" band shows a rotating 3D factory with one marker per open report and live aggregate counts from `/api/public/pulse` (counts only: no factory, place or text). It falls back to counts alone when WebGL is unavailable, on data-saver, on low memory, and under reduced motion the model does not auto-rotate.
+
+**Honest limits.**
+- Demo "live" is polling against the in-memory store. On Vercel, serverless instances do not share memory, so two visitors may hit different instances and not see each other's new demo reports. It is reliable on one instance (local, or a single long-running server). Production should use Supabase Realtime on a view with the same fields; that is not built.
+- The 3D factory on the landing page is illustrative and not any real building.
+
+**Verified on this build:** tsc and lint clean; 90 unit tests; RLS suite; production build; e2e 29, 17, 15 and 13 checks on fresh servers (e2e4 covers the live feed with three signed-in viewers and the landing counter). Screenshots of the control room checked in light, dark and phone width with no horizontal overflow.

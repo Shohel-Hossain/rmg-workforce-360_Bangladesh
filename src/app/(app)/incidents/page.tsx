@@ -4,6 +4,7 @@ import { ds } from "@/lib/store";
 import { visibleIncidents } from "@/lib/access";
 import { can } from "@/lib/rbac";
 import { PageHeader, Card, Stat, Notice, Empty, humanize } from "@/components/ui";
+import { LiveIncidentFeed } from "@/components/live-feed";
 import { IncidentForm } from "@/components/forms";
 import { KindChip, SeverityBadge, IncStatusBadge, KIND_LABEL, SOURCE_LABEL } from "@/components/incident-ui";
 import { replyIncidentAction, reviewIncidentAction } from "../../actions";
@@ -29,6 +30,7 @@ export default async function Incidents({ searchParams }: { searchParams: Promis
       <Stat label="Records in your scope" value={total} /><Stat label="Not yet closed" value={open} />
       <Stat label="Serious or critical" value={rows.filter((i) => i.severity === "serious" || i.severity === "critical").length} /><Stat label="Verified" value={rows.filter((i) => i.status === "verified").length} />
     </div>
+    <div className="mb-5"><LiveIncidentFeed /></div>
     {report && <details className="mb-5"><summary className="btn btn-primary inline-flex cursor-pointer">Report an incident or hazard</summary><div className="mt-3"><IncidentForm factories={a.factoryId ? undefined : d.factories.map((f) => ({ id: f.id, name: f.name }))} /></div></details>}
     <form className="card mb-4 grid gap-2 p-3 md:grid-cols-5">
       <select name="kind" defaultValue={sp.kind ?? ""} className="input" aria-label="Type"><option value="">All types</option>{Object.entries(KIND_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>
