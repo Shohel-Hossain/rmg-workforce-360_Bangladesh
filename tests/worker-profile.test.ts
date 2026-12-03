@@ -4,7 +4,7 @@ import { hashNid } from "@/lib/nid-server";
 import { completeness } from "@/lib/completeness";
 import { profileQuality } from "@/lib/stats";
 import { redactWorker, visibleWorkers, seesFullProfile, type Actor } from "@/lib/access";
-import { ds, resetDemo, registerWorker } from "@/lib/store";
+import { ds, resetDemo, registerWorker, updateWorkerProfile } from "@/lib/store";
 
 const hrA: Actor = { role: "factory_hr_manager", factoryId: "F-200", name: "a" };
 const hrB: Actor = { role: "factory_hr_manager", factoryId: "F-201", name: "b" };
@@ -67,5 +67,23 @@ describe("completeness", () => {
   it("factory quality summary counts only that factory's workers", () => {
     const q = profileQuality("F-200", ds().workers); expect(q.total).toBeGreaterThan(0);
     expect(q.avgPct).toBeGreaterThanOrEqual(0); expect(q.attention.length).toBeLessThanOrEqual(12);
+  });
+});
+
+describe("completing a profile later", () => {
+  const mk = () => { const r = registerWorker(hrA, { ...base }); if (!r.ok || !("worker" in r)) throw new Error("x"); return r.worker; };
+  it("fills missing fields, keeps existing ones when left blank, and logs it", () => {
+    const w = mk();
+    const r = updateWorkerProfile(hrA, w.id, { nid: "1990123456789", fatherName: "F", fatherNameX: "", motherName: "", hasPhoto: true, hasNidBack: true });
+    expect(r.ok).toBe(true); expect(w.nidLast4).toBe("6789"); expect(w.fatherName).toBe("F"); expect(w.motherName).toBeUndefined();
+    expect(w.docs).toEqual({ photo: true, nidFront: false, nidBack: true });
+    updateWorkerProfile(hrA, w.id, { fatherName: "" }); expect(w.fatherName).toBe("F");
+    expect(ds().audit.some((x) => x.action === "worker.profile_update" && x.entity === w.id)).toBe(true);
+  });
+  it("another factory cannot edit it, and a taken NID is refused", () => {
+    const w = mk(); expect(() => updateWorkerProfile(hrB, w.id, { fatherName: "X" })).toThrow();
+    const w2 = (() => { const r = registerWorker(hrA, { ...base, name: "Second One", dob: "1990-01-01", phone: "01899999999" }); if (!r.ok || !("worker" in r)) throw new Error("x"); return r.worker; })();
+    updateWorkerProfile(hrA, w.id, { nid: "1990123456789" });
+    const r = updateWorkerProfile(hrA, w2.id, { nid: "1990123456789" }); expect(r.ok).toBe(false);
   });
 });

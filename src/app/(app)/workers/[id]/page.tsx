@@ -11,6 +11,7 @@ import { WorkerPhoto } from "@/components/worker-photo";
 import { completeness } from "@/lib/completeness";
 import { maskNid } from "@/lib/nid";
 import { seesFullProfile } from "@/lib/access";
+import { EditProfileForm } from "@/components/forms";
 import { ReplyForm } from "@/components/reply-form";
 
 export default async function WorkerProfile({ params }: { params: Promise<{ id: string }> }) {
@@ -51,6 +52,7 @@ export default async function WorkerProfile({ params }: { params: Promise<{ id: 
                 {([["NID / birth reg.", maskNid(full.nidLast4)], ["Father", full.fatherName ?? "Not recorded"], ["Mother", full.motherName ?? "Not recorded"], ["Permanent address", full.permanentAddress ?? "Not recorded"], ["Emergency contact", full.emergencyName ? `${full.emergencyName} (${full.emergencyRelation ?? "—"}) ${full.emergencyPhone ?? ""}` : "Not recorded"], ["Wage payment", full.wageMethod ? humanize(full.wageMethod) : "Not recorded"], ["Photo provided", full.docs?.photo ? "Yes" : "No"], ["NID front / back", `${full.docs?.nidFront ? "Yes" : "No"} / ${full.docs?.nidBack ? "Yes" : "No"}`]] as [string, string][]).map(([k, v]) => (<div key={k} className="contents"><dt style={{ color: "var(--muted)" }}>{k}</dt><dd>{v}</dd></div>))}
               </dl>
               <p className="mt-2 text-xs" style={{ color: "var(--muted)" }}>Profile {c.pct}% complete{c.missing.length ? `. Missing: ${c.missing.join(", ")}.` : "."} This is a data-quality aid for HR only, not a rating of the worker. Full NID numbers and document images are not shown here.</p>
+              {can(a.role, "workers:update") && c.missing.length > 0 && <details className="mt-3"><summary className="cursor-pointer font-semibold underline">Complete this profile</summary><EditProfileForm id={w.id} have={{ photo: !!full.docs?.photo, nidFront: !!full.docs?.nidFront, nidBack: !!full.docs?.nidBack, nid: !!full.nidLast4 }} /></details>}
             </div>); })()}
           <div className="mt-3 flex items-center gap-2 text-sm">Profile: <StatusBadge status={w.verification} /></div>
           {(w.address === "Restricted" || w.dob === "Restricted") && <p className="mt-2 text-xs" style={{ color: "var(--muted)" }}>Some fields are restricted for your role.</p>}

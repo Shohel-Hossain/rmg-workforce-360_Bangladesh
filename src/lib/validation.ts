@@ -30,6 +30,7 @@ export const workerRegistrationSchema = z.object({
   hasPhoto: z.coerce.boolean().optional(),
   consent: z.literal(true, { message: "Worker consent is required" }),
 });
+export const workerProfileUpdateSchema = workerRegistrationSchema.pick({ nid: true, fatherName: true, motherName: true, address: true, upazila: true, permanentAddress: true, education: true, emergencyName: true, emergencyRelation: true, emergencyPhone: true, wageMethod: true, hasPhoto: true });
 export type WorkerRegistrationInput = z.infer<typeof workerRegistrationSchema>;
 
 export const grievanceSchema = z.object({

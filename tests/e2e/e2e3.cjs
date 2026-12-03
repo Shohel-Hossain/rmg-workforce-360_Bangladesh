@@ -31,6 +31,12 @@ const B = process.env.BASE_URL || "http://localhost:3000"; const IMG = path.join
   await p.goto(B + "/workers/new", { waitUntil: "networkidle" }); await fill("1996-1234 56789"); await p.check('input[name=consent]');
   await p.click('button:has-text("Register worker")'); await p.waitForSelector('[role=status]', { timeout: 5000 });
   ok("same NID cannot be registered twice", (await p.textContent("body")).includes("already registered") || (await p.textContent("body")).includes("Possible duplicate"));
+  // complete the profile later
+  await p.goto(B + "/workers/" + id, { waitUntil: "networkidle" }); await p.click('summary:has-text("Complete this profile")');
+  await p.fill('input[name=emergencyName]', "Later Contact"); await p.fill('input[name=emergencyPhone]', "01933344455");
+  await p.setInputFiles('input[type=file][aria-label="NID card, back"]', IMG); await p.waitForSelector('img[alt="NID card, back preview"]', { timeout: 5000 });
+  await p.click('button:has-text("Save profile")'); await p.waitForSelector('[role=status]:has-text("Profile updated")', { timeout: 8000 });
+  await p.reload({ waitUntil: "networkidle" }); ok("profile completed later: contact and NID back saved", (await p.textContent("body")).includes("Later Contact") && (await p.textContent("body")).includes("Yes / Yes"));
   await p.goto(B + "/workers", { waitUntil: "networkidle" }); ok("registry shows a Profile column", (await p.textContent("body")).includes("Profile"));
   await p.goto(B + "/factory-dashboard", { waitUntil: "networkidle" }); const dt = await p.textContent("body");
   ok("dashboard shows completeness KPIs and attention list", dt.includes("Worker records: completeness") && dt.includes("Missing") && dt.includes("NID image missing"));

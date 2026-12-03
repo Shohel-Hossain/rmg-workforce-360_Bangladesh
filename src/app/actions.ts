@@ -50,6 +50,20 @@ export async function registerWorkerAction(_: FormState, fd: FormData): Promise<
   if ("duplicates" in r && r.duplicates) return { ok: false, message: "Possible duplicate record(s) found. Review before continuing.", duplicates: r.duplicates.map((d) => ({ id: d.worker.id, name: d.worker.name, district: d.worker.district, score: d.score, reasons: d.reasons })) };
   return { ok: false, errors: "errors" in r ? r.errors : undefined, message: "Please fix the highlighted fields." };
 }
+export async function updateWorkerProfileAction(_: FormState, fd: FormData): Promise<FormState> {
+  const a = await actor(); const id = String(fd.get("workerId") ?? "");
+  const docErr: Record<string, string[]> = {}; const has: Record<string, boolean> = {};
+  for (const k of ["nidFront", "nidBack"] as const) {
+    const f = fd.get(k);
+    if (f instanceof File && f.size > 0) { const e = validateUpload({ type: f.type, size: f.size, name: f.name }); if (e) docErr[k] = [e]; else has[k] = true; }
+  }
+  if (Object.keys(docErr).length) return { ok: false, errors: docErr, message: "Please fix the highlighted fields." };
+  const plain = Object.fromEntries([...fd.entries()].filter(([, v]) => typeof v === "string"));
+  const raw = { ...plain, hasPhoto: fd.get("hasPhoto") === "1" || undefined, hasNidFront: has.nidFront === true, hasNidBack: has.nidBack === true };
+  const r = await safe(() => store.updateWorkerProfile(a, id, raw)); if ("forbidden" in r) return FORBID;
+  if (r.ok) { revalidatePath(`/workers/${id}`); revalidatePath("/workers"); revalidatePath("/factory-dashboard"); return { ok: true, workerId: id, message: "Profile updated." }; }
+  return { ok: false, errors: r.errors, message: "Please fix the highlighted fields." };
+}
 export async function recordEventAction(_: FormState, fd: FormData): Promise<FormState> {
   const a = await actor(); const r = await safe(() => store.recordEvent(a, obj(fd))); if ("forbidden" in r) return FORBID;
   if (r.ok) { revalidatePath("/employment"); return { ok: true, message: `Event ${r.event.id} recorded as pending. The worker has been notified and may dispute it.` }; }

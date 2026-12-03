@@ -1,10 +1,11 @@
+import { seesFullProfile } from "./access";
 import { hashNid } from "./nid-server";
 import { nidLast4 } from "./nid";
 import { buildDemoDataset, type DemoDataset } from "./demo-data";
 import type { Actor } from "./access";
 import { assertCan, ForbiddenError } from "./rbac";
 import { findDuplicates } from "./duplicates";
-import { eventReplySchema, workerRegistrationSchema, grievanceSchema, changeRequestSchema, employmentEventSchema, incidentSchema, replySchema } from "./validation";
+import { eventReplySchema, workerRegistrationSchema, workerProfileUpdateSchema, grievanceSchema, changeRequestSchema, employmentEventSchema, incidentSchema, replySchema } from "./validation";
 import { DISTRICT_DIVISION } from "./geo";
 import type { EventType, SeparationCategory, Worker, Incident, IncidentStatus } from "./types";
 
@@ -46,6 +47,29 @@ export function registerWorker(a: Actor, raw: unknown) {
   };
   d.workers.unshift(w);
   log(a, "worker.create", id); notify("New worker registration", `${id} registered (pending verification).`);
+  return { ok: true as const, worker: w };
+}
+
+/** HR completes or corrects a worker's profile. Blank fields leave the value unchanged. Only the employing or registering factory (or an admin) may do this. */
+export function updateWorkerProfile(a: Actor, id: string, raw: unknown) {
+  assertCan(a.role, "workers:update");
+  const d = ds(); const w = d.workers.find((x) => x.id === id);
+  if (!w || !seesFullProfile(a, w)) throw new ForbiddenError("Not your worker");
+  const p = workerProfileUpdateSchema.safeParse(raw);
+  if (!p.success) return { ok: false as const, errors: p.error.flatten().fieldErrors };
+  if (p.data.nid) {
+    const h = hashNid(p.data.nid);
+    if (d.workers.some((x) => x.id !== w.id && x.nidHash === h)) return { ok: false as const, errors: { nid: ["This NID / birth registration number belongs to another record."] } };
+    w.nidHash = h; w.nidLast4 = nidLast4(p.data.nid);
+  }
+  const r_ = raw as { hasNidFront?: boolean; hasNidBack?: boolean };
+  const set = <K extends "fatherName" | "motherName" | "permanentAddress" | "emergencyName" | "emergencyRelation" | "emergencyPhone" | "wageMethod" | "upazila" | "address" | "education">(k: K, v: Worker[K] | undefined) => { if (v) w[k] = v; };
+  set("fatherName", p.data.fatherName); set("motherName", p.data.motherName); set("permanentAddress", p.data.permanentAddress);
+  set("emergencyName", p.data.emergencyName); set("emergencyRelation", p.data.emergencyRelation); set("emergencyPhone", p.data.emergencyPhone);
+  set("wageMethod", p.data.wageMethod); set("upazila", p.data.upazila); set("address", p.data.address);
+  if (p.data.education && p.data.education !== "None recorded") w.education = p.data.education;
+  w.docs = { photo: w.docs?.photo || !!p.data.hasPhoto, nidFront: w.docs?.nidFront || r_.hasNidFront === true, nidBack: w.docs?.nidBack || r_.hasNidBack === true };
+  log(a, "worker.profile_update", id);
   return { ok: true as const, worker: w };
 }
 

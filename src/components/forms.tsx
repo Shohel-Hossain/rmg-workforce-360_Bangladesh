@@ -1,7 +1,7 @@
 "use client";
 import { useActionState, startTransition, useEffect, useRef, type FormEvent } from "react";
 import { Field, Notice } from "@/components/ui";
-import { registerWorkerAction, recordEventAction, grievanceAction, changeRequestAction, verificationRequestAction, reportIncidentAction, type FormState } from "@/app/actions";
+import { registerWorkerAction, updateWorkerProfileAction, recordEventAction, grievanceAction, changeRequestAction, verificationRequestAction, reportIncidentAction, type FormState } from "@/app/actions";
 import { DISTRICTS } from "@/lib/geo";
 import { ImagePick } from "@/components/image-pick";
 import { photoKey } from "@/components/worker-photo";
@@ -61,6 +61,31 @@ export function RegisterWorkerForm({ departments }: { departments: string[] }) {
         <Msg s={s} />
         <button disabled={pending} className="btn btn-primary" type="submit">{pending ? "Saving…" : "Register worker"}</button>
       </div>
+    </form>
+  );
+}
+
+/** Completes or corrects a profile. Empty fields leave the stored value unchanged. */
+export function EditProfileForm({ id, have }: { id: string; have: { photo: boolean; nidFront: boolean; nidBack: boolean; nid: boolean } }) {
+  const [s, action, pending] = useActionState(updateWorkerProfileAction, undefined);
+  const photo = useRef<string | null>(null);
+  useEffect(() => { if (s?.ok && photo.current) { try { sessionStorage.setItem(photoKey(id), photo.current); } catch { /* storage blocked */ } } }, [s, id]);
+  return (
+    <form onSubmit={submit(action)} className="mt-3 grid gap-3 text-sm" noValidate>
+      <input type="hidden" name="workerId" value={id} />
+      <p className="text-xs" style={{ color: "var(--muted)" }}>Fill only what you want to add or change. Empty fields keep what is already stored.</p>
+      {!have.nid && <Field label="NID or birth registration number" error={err(s, "nid")}><input name="nid" inputMode="numeric" autoComplete="off" className="input" /></Field>}
+      <Field label="Father's name"><input name="fatherName" className="input" /></Field>
+      <Field label="Mother's name"><input name="motherName" className="input" /></Field>
+      <Field label="Present address"><input name="address" className="input" /></Field>
+      <Field label="Permanent address"><input name="permanentAddress" className="input" /></Field>
+      <Field label="Emergency contact name"><input name="emergencyName" className="input" /></Field>
+      <Field label="Relation"><input name="emergencyRelation" className="input" /></Field>
+      <Field label="Emergency contact mobile" error={err(s, "emergencyPhone")}><input name="emergencyPhone" inputMode="tel" className="input" /></Field>
+      {!have.photo && <ImagePick kind="photo" name="photo" label="Profile photo" onPhoto={(u) => { photo.current = u; }} />}
+      {!have.nidFront && <ImagePick kind="doc" name="nidFront" label="NID card, front" error={err(s, "nidFront")} />}
+      {!have.nidBack && <ImagePick kind="doc" name="nidBack" label="NID card, back" error={err(s, "nidBack")} />}
+      <Msg s={s} /><button disabled={pending} className="btn btn-primary" type="submit">{pending ? "Saving…" : "Save profile"}</button>
     </form>
   );
 }
