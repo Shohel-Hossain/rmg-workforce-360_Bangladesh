@@ -1,10 +1,11 @@
 import Link from "next/link";
 import { requireSection } from "@/lib/guard";
 import { ds } from "@/lib/store";
-import { visibleWorkers, redactWorker } from "@/lib/access";
+import { visibleWorkers, redactWorker, seesFullProfile } from "@/lib/access";
+import { completeness } from "@/lib/completeness";
+import { WorkerPhoto } from "@/components/worker-photo";
 import { PageHeader, Card, StatusBadge, Empty } from "@/components/ui";
 import { can } from "@/lib/rbac";
-import { Avatar } from "@/components/avatar";
 import { DISTRICTS } from "@/lib/geo";
 export const metadata = { title: "Worker Registry" };
 const PAGE = 25;
@@ -35,8 +36,8 @@ export default async function Workers({ searchParams }: { searchParams: Promise<
       </form>
       <Card className="overflow-x-auto p-0">
         {slice.length === 0 ? <Empty title="No workers found" desc="Try changing the filters. You only see workers you are authorised to access." /> : (
-          <table className="tbl"><thead><tr><th>Worker ID</th><th>Name</th><th>Designation</th><th>District</th><th>Status</th><th>Verification</th></tr></thead>
-            <tbody>{slice.map((w0) => { const w = redactWorker(a, w0); return (<tr key={w.id}><td><Link className="font-semibold text-brand-700 underline" href={`/workers/${w.id}`}>{w.id}</Link></td><td><span className="flex items-center gap-2"><Avatar id={w.id} gender={w0.gender} size={30} />{w.name}</span></td><td>{w.designation}</td><td>{w.district}</td><td className="capitalize">{w.status}</td><td><StatusBadge status={w.verification} /></td></tr>); })}</tbody></table>)}
+          <table className="tbl"><thead><tr><th>Worker ID</th><th>Name</th><th>Designation</th><th>District</th><th>Status</th><th>Verification</th><th>Profile</th></tr></thead>
+            <tbody>{slice.map((w0) => { const w = redactWorker(a, w0); return (<tr key={w.id}><td><Link className="font-semibold text-brand-700 underline" href={`/workers/${w.id}`}>{w.id}</Link></td><td><span className="flex items-center gap-2"><WorkerPhoto id={w.id} gender={w0.gender} size={30} />{w.name}</span></td><td>{w.designation}</td><td>{w.district}</td><td className="capitalize">{w.status}</td><td><StatusBadge status={w.verification} /></td><td className="text-xs">{seesFullProfile(a, w0) ? (() => { const c = completeness(w0); return <span title={c.missing.length ? `Missing: ${c.missing.join(", ")}` : "Complete"} className={c.pct === 100 ? "font-semibold text-emerald-700" : "font-semibold text-amber-800"}>{c.pct}%</span>; })() : "—"}</td></tr>); })}</tbody></table>)}
       </Card>
       <div className="mt-3 flex items-center justify-between text-sm"><span>Page {page} of {Math.max(1, Math.ceil(total / PAGE))}</span>
         <span className="flex gap-2">{page > 1 && <Link className="btn" href={`/workers?${qs(page - 1)}`}>Previous</Link>}{page * PAGE < total && <Link className="btn" href={`/workers?${qs(page + 1)}`}>Next</Link>}</span></div>

@@ -175,6 +175,15 @@ export function buildDemoDataset(seed = 360, workerCount = 420): DemoDataset {
   // Fictional spotlight worker from the specification
   workers[0] = { ...workers[0], id: "WR-10021", code: "WR-10021", name: "Rahim Ahmed", nameBn: "রহিম আহমেদ", designation: "Sewing Machine Operator", department: "Sewing", experienceYears: 6, status: "available", verification: "verified", currentFactoryId: null, lastFactoryId: "F-200", gender: "male" };
   events.forEach((e) => { if (e.workerId === "WR-100001") e.workerId = "WR-10021"; });
+  // Phase 4 fields, derived from the id (no rnd() calls, so existing seeded data does not shift). Entirely fictional.
+  workers.forEach((w, i) => {
+    const n = Number(w.id.replace(/\D/g, "")) + i;
+    w.nidLast4 = n % 9 === 0 ? undefined : pad((n * 7919) % 10000, 4);
+    w.docs = { photo: n % 5 !== 0, nidFront: n % 4 !== 0, nidBack: n % 4 !== 0 && n % 7 !== 0 };
+    if (n % 3 !== 0) { w.fatherName = `Demo Father ${n % 97}`; w.motherName = `Demo Mother ${n % 89}`; }
+    if (n % 2 === 0) w.permanentAddress = `Village ${n % 60}, ${w.upazila}, ${w.district}`;
+    if (n % 3 !== 1) { w.emergencyName = `Demo Contact ${n % 71}`; w.emergencyRelation = n % 2 ? "Spouse" : "Parent"; w.emergencyPhone = `+8801100${pad(n % 1000000, 6)}`; }
+  });
 
   const grievances: Grievance[] = [];
   const cats = ["incorrect_employment_info", "salary_settlement_issue", "identity_mismatch", "employment_verification_issue", "other"] as const;

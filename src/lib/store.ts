@@ -1,3 +1,5 @@
+import { hashNid } from "./nid-server";
+import { nidLast4 } from "./nid";
 import { buildDemoDataset, type DemoDataset } from "./demo-data";
 import type { Actor } from "./access";
 import { assertCan, ForbiddenError } from "./rbac";
@@ -26,13 +28,21 @@ export function registerWorker(a: Actor, raw: unknown) {
   const d = ds();
   const dups = findDuplicates({ name: p.data.name, dob: p.data.dob, phone: p.data.phone, district: p.data.district }, d.workers);
   if (dups.length && (raw as { confirmNotDuplicate?: boolean }).confirmNotDuplicate !== true) return { ok: false as const, duplicates: dups };
+  const nidHash = p.data.nid ? hashNid(p.data.nid) : undefined;
+  if (nidHash && d.workers.some((x) => x.nidHash === nidHash)) return { ok: false as const, errors: { nid: ["This NID / birth registration number is already registered. Search the registry instead of creating a second record."] } };
+  const r_ = raw as { hasNidFront?: boolean; hasNidBack?: boolean };
   const max = d.workers.reduce((m, w) => Math.max(m, Number(w.id.slice(3))), 100000);
   const id = `WR-${max + 1}`;
   const w: Worker = {
     id, code: id, name: p.data.name, nameBn: p.data.nameBn ?? "", dob: p.data.dob, gender: p.data.gender ?? "female", phone: p.data.phone,
-    district: p.data.district, division: DISTRICT_DIVISION[p.data.district], upazila: "", address: "", education: "None recorded", skills: [],
+    district: p.data.district, division: DISTRICT_DIVISION[p.data.district], upazila: p.data.upazila ?? "", address: p.data.address ?? "", education: p.data.education ?? "None recorded", skills: [],
     jobCategory: "Garment Operative", department: p.data.department, designation: p.data.designation, experienceYears: p.data.experienceYears,
     status: "available", verification: "pending", registeredAt: new Date().toISOString().slice(0, 10), currentFactoryId: null, lastFactoryId: null,
+    nidLast4: p.data.nid ? nidLast4(p.data.nid) : undefined, nidHash, fatherName: p.data.fatherName || undefined, motherName: p.data.motherName || undefined,
+    permanentAddress: p.data.permanentAddress || undefined, emergencyName: p.data.emergencyName || undefined, emergencyRelation: p.data.emergencyRelation || undefined,
+    emergencyPhone: p.data.emergencyPhone, wageMethod: p.data.wageMethod,
+    registeredByFactoryId: a.factoryId ?? undefined,
+    docs: { photo: !!p.data.hasPhoto, nidFront: r_.hasNidFront === true, nidBack: r_.hasNidBack === true },
   };
   d.workers.unshift(w);
   log(a, "worker.create", id); notify("New worker registration", `${id} registered (pending verification).`);

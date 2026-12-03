@@ -73,3 +73,22 @@ Date: 2026-12-01 · Scope: phases 1–10 of the master prompt, delivered as a **
 1. Implement the production repository layer + Supabase Auth; re-run `test:rls` and E2E against staging.
 2. Build admin factory/organisation/user management and document upload.
 3. Legal review, written authorisations for any stakeholder role, MFA, CSP, pen test.
+
+## Phase 4: worker information, uploads and dashboard completeness
+
+**What HR or an owner can now enter** (registration form, `/workers/new`): name, Bangla name, date of birth, gender (optional), mobile, NID or birth-registration number (10, 13 or 17 digits), father's and mother's names, education, present and permanent address, upazila, emergency contact (name, relation, mobile), how wages are paid (cash, bank or mobile banking; no account numbers), a profile photo (square crop in the browser) and NID card front and back images.
+
+**Deliberately not collected:** religion, marital status, blood group, salary, bank or wallet numbers, fingerprints. They are not needed to identify a worker or run the employment record.
+
+**Privacy decisions**
+- The full NID is never kept. Only the last 4 digits (display) and a salted SHA-256 hash (duplicate detection) are stored. A second registration with the same NID is blocked. In production set `NID_HASH_SALT`.
+- Demo mode stores no image on the server (the demo is shared and public). The photo stays in the browser that added it (sessionStorage); NID images are validated (type, size) and discarded, and only a yes/no flag is kept. This is stated on the form.
+- Phone photos are re-encoded in the browser, which drops EXIF and location data, and are resized so uploads stay small.
+- Only the factory that employs or registered a worker sees NID digits, parents, emergency contact, wage method and document flags. A factory that only holds a consent-based check does not. The hash is never shown to anyone.
+- Profile completeness is a data-quality aid for HR. It is not a score about the worker, is not shown to other factories and is not used in verification or hiring.
+
+**Dashboard:** `/factory-dashboard` now shows average completeness, counts for no photo, missing NID image, missing NID number and no emergency contact, and a list of the 12 least complete records with what is missing. The registry has a Profile column.
+
+**Production design** (`supabase/migrations/0006_worker_profile_documents.sql`): new columns on `workers`, a unique partial index on `nid_hash`, a document type constraint, and an insert-only `worker_document_access_log` under forced RLS with no direct policies (written by a security-definer function). Images go to the private `worker-documents` bucket (0002) and are read through short-lived signed URLs. **Not built:** the live Supabase upload and signed-URL code, virus scanning, and encryption-key management. Those need a real project.
+
+**Verification run on this build:** tsc and lint clean; 83 unit tests; RLS suite (including NID uniqueness and the access log); production build; e2e 29, 17 and 14 checks on fresh servers.

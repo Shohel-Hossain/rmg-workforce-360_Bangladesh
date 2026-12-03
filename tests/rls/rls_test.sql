@@ -144,4 +144,16 @@ select expect_count($$select 1 from audit_logs where action='test.action'$$, 1, 
 select expect_count($$select 1 from audit_logs where action='separation.worker_response'$$, 1, 'worker dispute was audit-logged');
 do $$ begin begin delete from audit_logs; raise exception 'FAIL audit deleted'; exception when others then if sqlerrm like 'FAIL%' then raise; end if; raise notice 'ok   audit logs are append-only'; end; end $$;
 reset role;
+
+-- 6. phase 4: NID hash uniqueness and document access log (default deny)
+reset role;
+do $$ begin
+  update workers set nid_hash='h-test' where id=(select id from workers order by id limit 1);
+  begin update workers set nid_hash='h-test' where id=(select id from workers order by id offset 1 limit 1); raise exception 'FAIL duplicate nid accepted';
+  exception when unique_violation then raise notice 'ok   duplicate NID hash is rejected'; end;
+end $$;
+select as_user('00000000-0000-0000-0000-0000000000b1');
+select expect_count('select 1 from worker_document_access_log', 0, 'document access log is not readable by factory users');
+do $$ begin begin insert into worker_document_access_log(document_id) values (gen_random_uuid()); raise exception 'FAIL direct log insert'; exception when others then if sqlerrm like 'FAIL%' then raise; end if; raise notice 'ok   access log cannot be written directly'; end; end $$;
+reset role;
 \echo ALL RLS TESTS PASSED

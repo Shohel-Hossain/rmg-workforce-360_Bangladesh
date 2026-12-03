@@ -9,8 +9,9 @@ import { demoRoleAllowed } from "@/lib/demo-config";
 import type { RoleCode } from "@/lib/types";
 import * as store from "@/lib/store";
 import { ForbiddenError } from "@/lib/rbac";
+import { validateUpload } from "@/lib/validation";
 
-export type FormState = { ok?: boolean; message?: string; errors?: Record<string, string[] | undefined>; duplicates?: { id: string; name: string; district: string; score: number; reasons: string[] }[] } | undefined;
+export type FormState = { ok?: boolean; workerId?: string; message?: string; errors?: Record<string, string[] | undefined>; duplicates?: { id: string; name: string; district: string; score: number; reasons: string[] }[] } | undefined;
 
 export async function demoLogin(formData: FormData) {
   if (APP_MODE !== "demo") redirect("/login?error=disabled");
@@ -34,9 +35,18 @@ const FORBID: FormState = { ok: false, message: "You do not have permission to d
 const obj = (fd: FormData) => Object.fromEntries(fd.entries());
 
 export async function registerWorkerAction(_: FormState, fd: FormData): Promise<FormState> {
-  const a = await actor(); const raw = { ...obj(fd), consent: fd.get("consent") === "on", confirmNotDuplicate: fd.get("confirmNotDuplicate") === "on" };
+  const a = await actor();
+  // Files are validated here and then discarded: in demo mode no image is stored on the server. Production stores them in the private bucket.
+  const docErr: Record<string, string[]> = {}; const has: Record<string, boolean> = {};
+  for (const k of ["nidFront", "nidBack"] as const) {
+    const f = fd.get(k);
+    if (f instanceof File && f.size > 0) { const e = validateUpload({ type: f.type, size: f.size, name: f.name }); if (e) docErr[k] = [e]; else has[k] = true; }
+  }
+  if (Object.keys(docErr).length) return { ok: false, errors: docErr, message: "Please fix the highlighted fields." };
+  const plain = Object.fromEntries([...fd.entries()].filter(([, v]) => typeof v === "string"));
+  const raw = { ...plain, hasPhoto: fd.get("hasPhoto") === "1" || undefined, hasNidFront: has.nidFront === true, hasNidBack: has.nidBack === true, consent: fd.get("consent") === "on", confirmNotDuplicate: fd.get("confirmNotDuplicate") === "on" };
   const r = await safe(() => store.registerWorker(a, raw)); if ("forbidden" in r) return FORBID;
-  if (r.ok) { revalidatePath("/workers"); return { ok: true, message: `Registered ${r.worker.id}. Verification is pending.` }; }
+  if (r.ok) { revalidatePath("/workers"); return { ok: true, message: `Registered ${r.worker.id}. Verification is pending.`, workerId: r.worker.id }; }
   if ("duplicates" in r && r.duplicates) return { ok: false, message: "Possible duplicate record(s) found. Review before continuing.", duplicates: r.duplicates.map((d) => ({ id: d.worker.id, name: d.worker.name, district: d.worker.district, score: d.score, reasons: d.reasons })) };
   return { ok: false, errors: "errors" in r ? r.errors : undefined, message: "Please fix the highlighted fields." };
 }

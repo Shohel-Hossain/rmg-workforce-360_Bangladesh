@@ -1,3 +1,4 @@
+import { validateNid } from "./nid";
 import { z } from "zod";
 import { DISTRICTS } from "./geo";
 
@@ -15,6 +16,18 @@ export const workerRegistrationSchema = z.object({
   department: z.string().min(2),
   designation: z.string().min(2),
   experienceYears: z.coerce.number().int().min(0).max(50),
+  nid: z.string().trim().optional().refine((v) => !v || validateNid(v) === null, "NID or birth registration number must be 10, 13 or 17 digits"),
+  fatherName: z.string().trim().max(100).optional(),
+  motherName: z.string().trim().max(100).optional(),
+  address: z.string().trim().max(250).optional(),
+  upazila: z.string().trim().max(80).optional(),
+  permanentAddress: z.string().trim().max(250).optional(),
+  education: z.enum(["None recorded", "Primary", "Class 8", "SSC", "HSC", "Diploma", "Degree"]).optional(),
+  emergencyName: z.string().trim().max(100).optional(),
+  emergencyRelation: z.string().trim().max(40).optional(),
+  emergencyPhone: z.preprocess((v) => (v === "" ? undefined : v), phone.optional()),
+  wageMethod: z.preprocess((v) => (v === "" ? undefined : v), z.enum(["cash", "bank", "mobile_banking"]).optional()),
+  hasPhoto: z.coerce.boolean().optional(),
   consent: z.literal(true, { message: "Worker consent is required" }),
 });
 export type WorkerRegistrationInput = z.infer<typeof workerRegistrationSchema>;

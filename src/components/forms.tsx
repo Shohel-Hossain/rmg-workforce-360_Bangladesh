@@ -1,8 +1,10 @@
 "use client";
-import { useActionState, startTransition, type FormEvent } from "react";
+import { useActionState, startTransition, useEffect, useRef, type FormEvent } from "react";
 import { Field, Notice } from "@/components/ui";
 import { registerWorkerAction, recordEventAction, grievanceAction, changeRequestAction, verificationRequestAction, reportIncidentAction, type FormState } from "@/app/actions";
 import { DISTRICTS } from "@/lib/geo";
+import { ImagePick } from "@/components/image-pick";
+import { photoKey } from "@/components/worker-photo";
 
 function Msg({ s }: { s: FormState }) {
   if (!s?.message) return null;
@@ -14,8 +16,12 @@ const err = (s: FormState, k: string) => s?.errors?.[k]?.[0];
 
 export function RegisterWorkerForm({ departments }: { departments: string[] }) {
   const [s, action, pending] = useActionState(registerWorkerAction, undefined);
+  const photo = useRef<string | null>(null);
+  useEffect(() => { if (s?.ok && s.workerId && photo.current) { try { sessionStorage.setItem(photoKey(s.workerId), photo.current); } catch { /* storage blocked */ } } }, [s]);
+  const H = ({ children }: { children: string }) => <h3 className="md:col-span-2 border-b pt-2 font-display text-base font-extrabold" style={{ borderColor: "var(--border)" }}>{children}</h3>;
   return (
     <form onSubmit={submit(action)} className="card grid gap-4 p-5 md:grid-cols-2" noValidate>
+      <H>Identity</H>
       <Field label="Full name" error={err(s, "name")}><input name="name" required className="input" autoComplete="off" /></Field>
       <Field label="Name in Bangla (optional)"><input name="nameBn" lang="bn" className="input" /></Field>
       <Field label="Date of birth" error={err(s, "dob")}><input name="dob" type="date" required className="input" /></Field>
@@ -25,6 +31,23 @@ export function RegisterWorkerForm({ departments }: { departments: string[] }) {
       <Field label="Department" error={err(s, "department")}><select name="department" required className="input" defaultValue="">{[<option key="" value="" disabled>Select…</option>, ...departments.map((d) => <option key={d}>{d}</option>)]}</select></Field>
       <Field label="Designation" error={err(s, "designation")}><input name="designation" required className="input" /></Field>
       <Field label="Industry experience (years)" error={err(s, "experienceYears")}><input name="experienceYears" type="number" min={0} max={50} defaultValue={0} className="input" /></Field>
+      <Field label="NID or birth registration number (10, 13 or 17 digits)" error={err(s, "nid")}><input name="nid" inputMode="numeric" autoComplete="off" className="input" placeholder="Only the last 4 digits are kept on screen" /></Field>
+      <Field label="Education"><select name="education" className="input" defaultValue="None recorded">{["None recorded", "Primary", "Class 8", "SSC", "HSC", "Diploma", "Degree"].map((x) => <option key={x}>{x}</option>)}</select></Field>
+      <Field label="Father's name"><input name="fatherName" className="input" /></Field>
+      <Field label="Mother's name"><input name="motherName" className="input" /></Field>
+      <H>Address</H>
+      <div className="md:col-span-2"><Field label="Present address (house, village or area)" error={err(s, "address")}><input name="address" className="input" /></Field></div>
+      <Field label="Upazila / thana"><input name="upazila" className="input" /></Field>
+      <Field label="Permanent address"><input name="permanentAddress" className="input" /></Field>
+      <H>Emergency contact and pay</H>
+      <Field label="Emergency contact name"><input name="emergencyName" className="input" /></Field>
+      <Field label="Relation"><input name="emergencyRelation" className="input" placeholder="Spouse, parent, sibling…" /></Field>
+      <Field label="Emergency contact mobile" error={err(s, "emergencyPhone")}><input name="emergencyPhone" inputMode="tel" className="input" /></Field>
+      <Field label="How wages are paid (no account numbers are collected here)"><select name="wageMethod" className="input" defaultValue=""><option value="">Not recorded</option><option value="cash">Cash</option><option value="bank">Bank</option><option value="mobile_banking">Mobile banking</option></select></Field>
+      <H>Photo and documents</H>
+      <ImagePick kind="photo" name="photo" label="Profile photo (square crop)" onPhoto={(u) => { photo.current = u; }} />
+      <div className="space-y-3"><ImagePick kind="doc" name="nidFront" label="NID card, front" error={err(s, "nidFront")} /><ImagePick kind="doc" name="nidBack" label="NID card, back" error={err(s, "nidBack")} /></div>
+      <p className="md:col-span-2 text-xs" style={{ color: "var(--muted)" }}>Demo mode: nothing you add here is stored on the server. The photo stays in this browser only and the NID images are checked, then discarded; only a yes/no that they were provided is kept. In a real deployment they go to a private bucket with access logging. Do not enter a real person&apos;s details in the demo.</p>
       <div className="md:col-span-2 space-y-3">
         <label className="flex items-start gap-2 text-sm"><input type="checkbox" name="consent" className="mt-1" /> <span>The worker has been informed of what is recorded, why, who can see it, and their rights to correct or dispute it, and has given consent. See the Privacy &amp; Data Policy.</span></label>
         {err(s, "consent") && <p role="alert" className="text-xs text-red-700">{err(s, "consent")}</p>}

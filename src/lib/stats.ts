@@ -1,3 +1,5 @@
+import { completeness } from "./completeness";
+import type { Worker } from "./types";
 import type { DemoDataset } from "./demo-data";
 import type { EventType } from "./types";
 
@@ -75,5 +77,20 @@ export function computeFactory(factoryId: string, ds: Pick<DemoDataset, "workers
     terminations: ev.filter((e) => e.type === "termination").length,
     vacancies: f?.vacancies ?? 0,
     pendingVerification: ds.verifications.filter((v) => v.factoryId === factoryId && v.status === "pending").length,
+  };
+}
+
+/** Data-quality view for one factory's own workers. Not a score about people. */
+export function profileQuality(factoryId: string, workers: Worker[]) {
+  const mine = workers.filter((w) => w.currentFactoryId === factoryId || w.registeredByFactoryId === factoryId);
+  const rows = mine.map((w) => ({ w, ...completeness(w) }));
+  const missing = (label: string) => rows.filter((r) => r.missing.includes(label)).length;
+  return {
+    total: rows.length,
+    avgPct: rows.length ? Math.round(rows.reduce((t, r) => t + r.pct, 0) / rows.length) : 0,
+    complete: rows.filter((r) => r.pct === 100).length,
+    noPhoto: missing("Photo"), noNidImage: rows.filter((r) => r.missing.includes("NID image (front)") || r.missing.includes("NID image (back)")).length,
+    noNidNumber: missing("NID / birth reg. number"), noEmergency: missing("Emergency contact"),
+    attention: rows.filter((r) => r.pct < 100).sort((a, b) => a.pct - b.pct).slice(0, 12),
   };
 }

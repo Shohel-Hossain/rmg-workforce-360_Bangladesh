@@ -7,7 +7,10 @@ import { can } from "@/lib/rbac";
 import { PageHeader, Card, StatusBadge, Pill, Notice, humanize, Empty } from "@/components/ui";
 import { verifyWorkerAction } from "@/app/actions";
 import { getActor } from "@/lib/session";
-import { Avatar } from "@/components/avatar";
+import { WorkerPhoto } from "@/components/worker-photo";
+import { completeness } from "@/lib/completeness";
+import { maskNid } from "@/lib/nid";
+import { seesFullProfile } from "@/lib/access";
 import { ReplyForm } from "@/components/reply-form";
 
 export default async function WorkerProfile({ params }: { params: Promise<{ id: string }> }) {
@@ -35,12 +38,20 @@ export default async function WorkerProfile({ params }: { params: Promise<{ id: 
       <div className="grid gap-4 lg:grid-cols-3">
         <Card className="lg:col-span-1">
           <div className="mb-3 flex items-center gap-3">
-            <Avatar id={w.id} gender={w0.gender} size={72} />
-            <div><h2 className="font-semibold">Personal information</h2><p className="text-xs" style={{ color: "var(--muted)" }}>Illustrated placeholder portrait. Real photos need the worker&apos;s consent and are not enabled in demo mode.</p></div>
+            <WorkerPhoto id={w.id} gender={w0.gender} size={72} />
+            <div><h2 className="font-semibold">Personal information</h2><p className="text-xs" style={{ color: "var(--muted)" }}>Illustrated placeholder. A photo added in demo mode stays in the browser that added it.</p></div>
           </div>
           <dl className="grid grid-cols-2 gap-y-1 text-sm">
             {([["Designation", w.designation], ["Department", w.department], ["Experience", `${w.experienceYears} years`], ["Status", humanize(w.status)], ["Last factory", last], ["District", w.district], ["Registered", w.registeredAt], ["Date of birth", w.dob], ["Contact", w.phone], ["Address", w.address], ["Gender", w.gender ?? "Restricted"], ["Education", w.education]] as [string, string][]).map(([k, v]) => (<div key={k} className="contents"><dt style={{ color: "var(--muted)" }}>{k}</dt><dd className="font-medium">{v}</dd></div>))}
           </dl>
+          {seesFullProfile(a, w0) && (() => { const c = completeness(w0); const full = w; return (
+            <div className="mt-4 border-t pt-3 text-sm" style={{ borderColor: "var(--border)" }}>
+              <h3 className="font-semibold">Identity, family and documents</h3>
+              <dl className="mt-1 grid grid-cols-2 gap-y-1">
+                {([["NID / birth reg.", maskNid(full.nidLast4)], ["Father", full.fatherName ?? "Not recorded"], ["Mother", full.motherName ?? "Not recorded"], ["Permanent address", full.permanentAddress ?? "Not recorded"], ["Emergency contact", full.emergencyName ? `${full.emergencyName} (${full.emergencyRelation ?? "—"}) ${full.emergencyPhone ?? ""}` : "Not recorded"], ["Wage payment", full.wageMethod ? humanize(full.wageMethod) : "Not recorded"], ["Photo provided", full.docs?.photo ? "Yes" : "No"], ["NID front / back", `${full.docs?.nidFront ? "Yes" : "No"} / ${full.docs?.nidBack ? "Yes" : "No"}`]] as [string, string][]).map(([k, v]) => (<div key={k} className="contents"><dt style={{ color: "var(--muted)" }}>{k}</dt><dd>{v}</dd></div>))}
+              </dl>
+              <p className="mt-2 text-xs" style={{ color: "var(--muted)" }}>Profile {c.pct}% complete{c.missing.length ? `. Missing: ${c.missing.join(", ")}.` : "."} This is a data-quality aid for HR only, not a rating of the worker. Full NID numbers and document images are not shown here.</p>
+            </div>); })()}
           <div className="mt-3 flex items-center gap-2 text-sm">Profile: <StatusBadge status={w.verification} /></div>
           {(w.address === "Restricted" || w.dob === "Restricted") && <p className="mt-2 text-xs" style={{ color: "var(--muted)" }}>Some fields are restricted for your role.</p>}
         </Card>

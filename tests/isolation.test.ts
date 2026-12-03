@@ -44,7 +44,7 @@ describe("factory data isolation", () => {
     expect(visibleEvents(r, ds())).toHaveLength(0);
   });
   it("address is redacted for factory roles", () => {
-    const w = ds().workers[3];
+    const w = ds().workers.find((x) => x.currentFactoryId !== hrA.factoryId && !x.registeredByFactoryId)!;
     expect(redactWorker(hrA, w).address).toBe("Restricted");
     expect(redactWorker(admin, w).address).not.toBe("Restricted");
   });

@@ -22,6 +22,12 @@ export interface Worker {
   education: string; skills: string[]; jobCategory: string; department: string; designation: string;
   experienceYears: number; status: EmploymentStatus; verification: Verification; registeredAt: string;
   currentFactoryId: string | null; lastFactoryId: string | null;
+  /** Added in phase 4. Optional so older records stay valid. Full NID is never kept: only last 4 digits and a salted hash. */
+  nidLast4?: string; nidHash?: string; fatherName?: string; motherName?: string; permanentAddress?: string;
+  emergencyName?: string; emergencyRelation?: string; emergencyPhone?: string; wageMethod?: "cash" | "bank" | "mobile_banking";
+  /** Which documents were provided. In demo mode the files themselves are never stored on the server. */
+  registeredByFactoryId?: string;
+  docs?: { photo: boolean; nidFront: boolean; nidBack: boolean };
 }
 export interface Factory {
   id: string; code: string; name: string; nameBn: string; membership: "BGMEA" | "BKMEA" | "None";
