@@ -1,7 +1,7 @@
 "use client";
 import { useActionState, startTransition, useEffect, useRef, type FormEvent } from "react";
 import { Field, Notice } from "@/components/ui";
-import { registerWorkerAction, updateWorkerProfileAction, recordEventAction, grievanceAction, changeRequestAction, verificationRequestAction, reportIncidentAction, type FormState } from "@/app/actions";
+import { registerWorkerAction, updateWorkerProfileAction, issueIdCardAction, recordEventAction, grievanceAction, changeRequestAction, verificationRequestAction, reportIncidentAction, type FormState } from "@/app/actions";
 import { DISTRICTS } from "@/lib/geo";
 import { ImagePick } from "@/components/image-pick";
 import { photoKey } from "@/components/worker-photo";
@@ -35,6 +35,7 @@ export function RegisterWorkerForm({ departments }: { departments: string[] }) {
       <Field label="Education"><select name="education" className="input" defaultValue="None recorded">{["None recorded", "Primary", "Class 8", "SSC", "HSC", "Diploma", "Degree"].map((x) => <option key={x}>{x}</option>)}</select></Field>
       <Field label="Father's name"><input name="fatherName" className="input" /></Field>
       <Field label="Mother's name"><input name="motherName" className="input" /></Field>
+      <Field label="Blood group (optional, printed on the ID card)"><select name="bloodGroup" className="input" defaultValue=""><option value="">Not recorded</option>{["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"].map((x) => <option key={x}>{x}</option>)}</select></Field>
       <H>Address</H>
       <div className="md:col-span-2"><Field label="Present address (house, village or area)" error={err(s, "address")}><input name="address" className="input" /></Field></div>
       <Field label="Upazila / thana"><input name="upazila" className="input" /></Field>
@@ -82,6 +83,7 @@ export function EditProfileForm({ id, have }: { id: string; have: { photo: boole
       <Field label="Emergency contact name"><input name="emergencyName" className="input" /></Field>
       <Field label="Relation"><input name="emergencyRelation" className="input" /></Field>
       <Field label="Emergency contact mobile" error={err(s, "emergencyPhone")}><input name="emergencyPhone" inputMode="tel" className="input" /></Field>
+      <Field label="Blood group (optional, printed on the ID card)"><select name="bloodGroup" className="input" defaultValue=""><option value="">Not recorded</option>{["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"].map((x) => <option key={x}>{x}</option>)}</select></Field>
       {!have.photo && <ImagePick kind="photo" name="photo" label="Profile photo" onPhoto={(u) => { photo.current = u; }} />}
       {!have.nidFront && <ImagePick kind="doc" name="nidFront" label="NID card, front" error={err(s, "nidFront")} />}
       {!have.nidBack && <ImagePick kind="doc" name="nidBack" label="NID card, back" error={err(s, "nidBack")} />}
@@ -156,6 +158,18 @@ export function IncidentForm({ factories }: { factories?: { id: string; name: st
       <Field label="Fatalities" error={err(s, "fatalities")}><input type="number" name="fatalities" min={0} defaultValue={0} className="input" /></Field>
       <div className="md:col-span-3"><Field label="What happened (facts only; do not name workers)" error={err(s, "summary")}><textarea name="summary" rows={3} required minLength={10} maxLength={1000} className="input" /></Field></div>
       <div className="md:col-span-3 space-y-2"><p className="text-xs" style={{ color: "var(--muted)" }}>Reports start as <strong>Reported · not verified</strong>. A reviewer verifies or closes them, and the factory can add its own response.</p><Msg s={s} /><button disabled={pending} className="btn btn-primary">{pending ? "Submitting…" : "Submit report"}</button></div>
+    </form>
+  );
+}
+
+export function IssueCardForm({ id, renew }: { id: string; renew: boolean }) {
+  const [s, action, pending] = useActionState(issueIdCardAction, undefined);
+  return (
+    <form onSubmit={submit(action)} className="card mt-4 grid gap-3 p-4 text-sm print:hidden">
+      <input type="hidden" name="workerId" value={id} />
+      <Field label="Valid for" error={err(s, "months")}><select name="months" className="input" defaultValue="12"><option value="6">6 months</option><option value="12">12 months</option><option value="24">24 months</option></select></Field>
+      <p className="text-xs" style={{ color: "var(--muted)" }}>The card is printed in your factory&apos;s name. {renew ? "This replaces the current card." : ""} Blood group and emergency contact print only if they are on the profile.</p>
+      <Msg s={s} /><button disabled={pending} className="btn btn-primary" type="submit">{pending ? "Issuing…" : renew ? "Issue a new card" : "Issue ID card"}</button>
     </form>
   );
 }

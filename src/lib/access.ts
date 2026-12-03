@@ -34,7 +34,7 @@ export function redactWorker(a: Actor, w: Worker): Worker {
     nidHash: undefined,
     nidLast4: full ? w.nidLast4 : undefined, fatherName: full ? w.fatherName : undefined, motherName: full ? w.motherName : undefined,
     permanentAddress: full ? w.permanentAddress : undefined, emergencyName: full ? w.emergencyName : undefined, emergencyRelation: full ? w.emergencyRelation : undefined,
-    emergencyPhone: full ? w.emergencyPhone : undefined, wageMethod: full ? w.wageMethod : undefined, docs: full ? w.docs : undefined,
+    emergencyPhone: full ? w.emergencyPhone : undefined, wageMethod: full ? w.wageMethod : undefined, bloodGroup: full ? w.bloodGroup : undefined, idCard: full ? w.idCard : undefined, docs: full ? w.docs : undefined,
     address: full ? w.address : "Restricted",
     phone: seeAll || factoryHr ? w.phone : "Restricted",
     dob: seeAll || factoryHr ? w.dob : "Restricted",

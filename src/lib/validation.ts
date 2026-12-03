@@ -27,10 +27,12 @@ export const workerRegistrationSchema = z.object({
   emergencyRelation: z.string().trim().max(40).optional(),
   emergencyPhone: z.preprocess((v) => (v === "" ? undefined : v), phone.optional()),
   wageMethod: z.preprocess((v) => (v === "" ? undefined : v), z.enum(["cash", "bank", "mobile_banking"]).optional()),
+  bloodGroup: z.preprocess((v) => (v === "" ? undefined : v), z.enum(["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"]).optional()),
   hasPhoto: z.coerce.boolean().optional(),
   consent: z.literal(true, { message: "Worker consent is required" }),
 });
-export const workerProfileUpdateSchema = workerRegistrationSchema.pick({ nid: true, fatherName: true, motherName: true, address: true, upazila: true, permanentAddress: true, education: true, emergencyName: true, emergencyRelation: true, emergencyPhone: true, wageMethod: true, hasPhoto: true });
+export const workerProfileUpdateSchema = workerRegistrationSchema.pick({ nid: true, fatherName: true, motherName: true, address: true, upazila: true, permanentAddress: true, education: true, emergencyName: true, emergencyRelation: true, emergencyPhone: true, wageMethod: true, bloodGroup: true, hasPhoto: true });
+export const idCardSchema = z.object({ workerId: z.string().regex(/^WR-\d{5,}$/), months: z.coerce.number().refine((n) => [6, 12, 24].includes(n), "Choose 6, 12 or 24 months") });
 export type WorkerRegistrationInput = z.infer<typeof workerRegistrationSchema>;
 
 export const grievanceSchema = z.object({

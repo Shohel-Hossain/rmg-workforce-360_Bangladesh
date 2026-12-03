@@ -39,7 +39,7 @@ const B = process.env.BASE_URL || "http://localhost:3000"; // start server with 
   for (const f of ["csv", "xlsx", "pdf"]) { const res = await r.get(`${B}/api/reports/factory_workforce?format=${f}`); const body = await res.body(); ok(`report ${f} downloads (${body.length} bytes)`, res.status() === 200 && body.length > 200); }
   const ex = await r.get(`${B}/api/export/workers`); ok("workers csv export", ex.status() === 200 && (await ex.text()).includes("worker_id"));
   // 7 qr verify
-  p = await as("worker"); await p.goto(B + "/workers/WR-10021/card"); const src = await p.locator("img[alt^='QR']").count(); ok("ID card renders QR", src === 1);
+  p = await as("worker"); await p.goto(B + "/workers/WR-10021/card"); const src = await p.locator("img[alt^='QR']").count(); ok("worker with no employer sees no card and no QR (cards are issued per factory)", src === 0 && (await p.textContent("body")).includes("has not issued"));
   await p.goto(B + "/verify/WR-10021.badbadbadbadbad0"); ok("forged QR token rejected", (await p.textContent("body")).includes("Not recognised"));
   // 8 bangla
   await p.goto(B + "/portal"); await p.click('button:has-text("বাংলা")'); await p.waitForTimeout(800); ok("Bangla UI switches", (await p.textContent("body")).includes("আমার প্রোফাইল"));

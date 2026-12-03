@@ -5,7 +5,7 @@ import { buildDemoDataset, type DemoDataset } from "./demo-data";
 import type { Actor } from "./access";
 import { assertCan, ForbiddenError } from "./rbac";
 import { findDuplicates } from "./duplicates";
-import { eventReplySchema, workerRegistrationSchema, workerProfileUpdateSchema, grievanceSchema, changeRequestSchema, employmentEventSchema, incidentSchema, replySchema } from "./validation";
+import { eventReplySchema, workerRegistrationSchema, workerProfileUpdateSchema, idCardSchema, grievanceSchema, changeRequestSchema, employmentEventSchema, incidentSchema, replySchema } from "./validation";
 import { DISTRICT_DIVISION } from "./geo";
 import type { EventType, SeparationCategory, Worker, Incident, IncidentStatus } from "./types";
 
@@ -41,7 +41,7 @@ export function registerWorker(a: Actor, raw: unknown) {
     status: "available", verification: "pending", registeredAt: new Date().toISOString().slice(0, 10), currentFactoryId: null, lastFactoryId: null,
     nidLast4: p.data.nid ? nidLast4(p.data.nid) : undefined, nidHash, fatherName: p.data.fatherName || undefined, motherName: p.data.motherName || undefined,
     permanentAddress: p.data.permanentAddress || undefined, emergencyName: p.data.emergencyName || undefined, emergencyRelation: p.data.emergencyRelation || undefined,
-    emergencyPhone: p.data.emergencyPhone, wageMethod: p.data.wageMethod,
+    emergencyPhone: p.data.emergencyPhone, wageMethod: p.data.wageMethod, bloodGroup: p.data.bloodGroup,
     registeredByFactoryId: a.factoryId ?? undefined,
     docs: { photo: !!p.data.hasPhoto, nidFront: r_.hasNidFront === true, nidBack: r_.hasNidBack === true },
   };
@@ -66,10 +66,26 @@ export function updateWorkerProfile(a: Actor, id: string, raw: unknown) {
   const set = <K extends "fatherName" | "motherName" | "permanentAddress" | "emergencyName" | "emergencyRelation" | "emergencyPhone" | "wageMethod" | "upazila" | "address" | "education">(k: K, v: Worker[K] | undefined) => { if (v) w[k] = v; };
   set("fatherName", p.data.fatherName); set("motherName", p.data.motherName); set("permanentAddress", p.data.permanentAddress);
   set("emergencyName", p.data.emergencyName); set("emergencyRelation", p.data.emergencyRelation); set("emergencyPhone", p.data.emergencyPhone);
-  set("wageMethod", p.data.wageMethod); set("upazila", p.data.upazila); set("address", p.data.address);
+  set("wageMethod", p.data.wageMethod); if (p.data.bloodGroup) w.bloodGroup = p.data.bloodGroup; set("upazila", p.data.upazila); set("address", p.data.address);
   if (p.data.education && p.data.education !== "None recorded") w.education = p.data.education;
   w.docs = { photo: w.docs?.photo || !!p.data.hasPhoto, nidFront: w.docs?.nidFront || r_.hasNidFront === true, nidBack: w.docs?.nidBack || r_.hasNidBack === true };
   log(a, "worker.profile_update", id);
+  return { ok: true as const, worker: w };
+}
+
+const addMonths = (iso: string, m: number) => { const d = new Date(`${iso}T00:00:00Z`); d.setUTCMonth(d.getUTCMonth() + m); d.setUTCDate(d.getUTCDate() - 1); return d.toISOString().slice(0, 10); };
+/** A factory issues an ID card in its own name, only for a worker it currently employs. A new card replaces the old one (audit-logged). */
+export function issueIdCard(a: Actor, raw: unknown) {
+  assertCan(a.role, "workers:update");
+  if (!a.factoryId) throw new ForbiddenError("No factory scope");
+  const p = idCardSchema.safeParse(raw);
+  if (!p.success) return { ok: false as const, errors: p.error.flatten().fieldErrors };
+  const d = ds(); const w = d.workers.find((x) => x.id === p.data.workerId); const f = d.factories.find((x) => x.id === a.factoryId);
+  if (!w || !f) return { ok: false as const, errors: { workerId: ["Worker not found"] } };
+  if (w.currentFactoryId !== a.factoryId) return { ok: false as const, errors: { workerId: ["An ID card can only be issued for a worker currently employed at your factory"] } };
+  const issuedOn = new Date().toISOString().slice(0, 10);
+  w.idCard = { factoryId: f.id, serial: `${f.code}-${w.id.slice(3)}-${String(Date.now() % 1000).padStart(3, "0")}`, issuedOn, expiresOn: addMonths(issuedOn, p.data.months) };
+  log(a, "worker.id_card_issue", w.id);
   return { ok: true as const, worker: w };
 }
 

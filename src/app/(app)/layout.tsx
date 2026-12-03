@@ -26,7 +26,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   return (
     <div className="min-h-screen md:flex">
       <a href="#main" className="sr-only focus:not-sr-only">Skip to content</a>
-      <aside className="bg-dye-900 text-dye-100 md:sticky md:top-0 md:h-screen md:w-64 md:shrink-0 md:overflow-y-auto">
+      <aside className="print:hidden bg-dye-900 text-dye-100 md:sticky md:top-0 md:h-screen md:w-64 md:shrink-0 md:overflow-y-auto">
         <div className="flex items-center justify-between px-4 py-4 md:block">
           <Link href="/" aria-label="RMG Workforce 360 home"><Logo light /></Link>
           <div className="text-xs text-dye-100/70 md:mt-3"><span className="stitch-border inline-block rounded-full px-2.5 py-0.5">{ROLE_LABELS[a.role]}</span></div>
@@ -36,8 +36,8 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         </nav>
       </aside>
       <div className="min-w-0 flex-1">
-        {APP_MODE === "demo" && <DemoBanner />}
-        <header className="flex flex-wrap items-center justify-between gap-2 border-b px-4 py-2.5" style={{ background: "var(--surface)", borderColor: "var(--border)" }}>
+        {APP_MODE === "demo" && <div className="print:hidden"><DemoBanner /></div>}
+        <header className="print:hidden flex flex-wrap items-center justify-between gap-2 border-b px-4 py-2.5" style={{ background: "var(--surface)", borderColor: "var(--border)" }}>
           {a.role !== "worker" && a.role !== "researcher" ? (
             <form action="/workers" className="min-w-0 flex-1 md:max-w-md"><input name="q" aria-label={t("search")} placeholder={t("search")} className="input" /></form>
           ) : <div />}

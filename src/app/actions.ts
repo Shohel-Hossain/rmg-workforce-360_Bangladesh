@@ -64,6 +64,12 @@ export async function updateWorkerProfileAction(_: FormState, fd: FormData): Pro
   if (r.ok) { revalidatePath(`/workers/${id}`); revalidatePath("/workers"); revalidatePath("/factory-dashboard"); return { ok: true, workerId: id, message: "Profile updated." }; }
   return { ok: false, errors: r.errors, message: "Please fix the highlighted fields." };
 }
+export async function issueIdCardAction(_: FormState, fd: FormData): Promise<FormState> {
+  const a = await actor(); const id = String(fd.get("workerId") ?? "");
+  const r = await safe(() => store.issueIdCard(a, obj(fd))); if ("forbidden" in r) return FORBID;
+  if (r.ok) { revalidatePath(`/workers/${id}/card`); revalidatePath(`/workers/${id}`); return { ok: true, workerId: id, message: "ID card issued in your factory's name." }; }
+  return { ok: false, errors: r.errors, message: Object.values(r.errors ?? {}).flat()[0] ?? "Invalid input" };
+}
 export async function recordEventAction(_: FormState, fd: FormData): Promise<FormState> {
   const a = await actor(); const r = await safe(() => store.recordEvent(a, obj(fd))); if ("forbidden" in r) return FORBID;
   if (r.ok) { revalidatePath("/employment"); return { ok: true, message: `Event ${r.event.id} recorded as pending. The worker has been notified and may dispute it.` }; }

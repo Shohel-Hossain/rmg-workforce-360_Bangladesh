@@ -27,6 +27,10 @@ export interface Worker {
   emergencyName?: string; emergencyRelation?: string; emergencyPhone?: string; wageMethod?: "cash" | "bank" | "mobile_banking";
   /** Which documents were provided. In demo mode the files themselves are never stored on the server. */
   registeredByFactoryId?: string;
+  /** Optional, printed on the ID card only when entered. Visible to the employing factory, admins and the worker. */
+  bloodGroup?: "A+" | "A-" | "B+" | "B-" | "AB+" | "AB-" | "O+" | "O-";
+  /** The current ID card. Issued by one factory, in that factory's name; a later factory issues its own. */
+  idCard?: { factoryId: string; serial: string; issuedOn: string; expiresOn: string };
   docs?: { photo: boolean; nidFront: boolean; nidBack: boolean };
 }
 export interface Factory {

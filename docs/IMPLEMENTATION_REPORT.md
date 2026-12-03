@@ -108,3 +108,15 @@ Date: 2026-12-01 · Scope: phases 1–10 of the master prompt, delivered as a **
 - The 3D factory on the landing page is illustrative and not any real building.
 
 **Verified on this build:** tsc and lint clean; 90 unit tests; RLS suite; production build; e2e 29, 17, 15 and 13 checks on fresh servers (e2e4 covers the live feed with three signed-in viewers and the landing counter). Screenshots of the control room checked in light, dark and phone width with no horizontal overflow.
+
+## Phase 6: factory ID cards
+
+Each factory issues worker ID cards in its own name (`/workers/[id]/card`). The front carries the factory name and a per-factory accent colour, the worker's photo, name (and Bangla name), designation, department, worker ID, a valid-until date, the card number and, only if recorded, the blood group. The back carries the factory's return address, the emergency contact (if recorded), issue and expiry dates, a QR code that checks the card status, and a fine-print line that the card is not a government ID. CR80 proportions, print stylesheet hides the app chrome.
+
+**Rules.** Only HR of the factory that currently employs the worker can issue a card, for 6, 12 or 24 months; a new card replaces the old one and the issue is audit-logged. A card issued by a previous employer shows NOT VALID once the worker moves, and an expired card shows EXPIRED. A factory that holds only a consent-based check cannot see or print the card. The public QR page shows only the first name, the verification label and whether the card is valid, with no factory, contact or history.
+
+**Blood group** is optional, entered at registration or when completing a profile, visible to the employing factory, admins and the worker, never in the registry list, and printed on the card only when entered. It is health information: collect it only with the worker's agreement, and review it under your data-protection rules before production use.
+
+**Not built:** card design editing per factory (logo upload, colours), batch printing, and a lost-card flow. The accent colour comes from a fixed palette by factory ID.
+
+**Verified:** 98 unit tests, e2e5 (10 checks) on a fresh server, screenshot of the card checked.

@@ -181,6 +181,8 @@ export function buildDemoDataset(seed = 360, workerCount = 420): DemoDataset {
     w.nidLast4 = n % 9 === 0 ? undefined : pad((n * 7919) % 10000, 4);
     w.docs = { photo: n % 5 !== 0, nidFront: n % 4 !== 0, nidBack: n % 4 !== 0 && n % 7 !== 0 };
     if (n % 3 !== 0) { w.fatherName = `Demo Father ${n % 97}`; w.motherName = `Demo Mother ${n % 89}`; }
+    if (n % 3 !== 2) w.bloodGroup = (["O+", "A+", "B+", "AB+", "O-", "A-", "B-", "AB-"] as const)[(n * 5) % 8 < 4 ? (n * 5) % 4 : (n * 5) % 8];
+    if (w.currentFactoryId && n % 4 !== 1) { const f = factories.find((x) => x.id === w.currentFactoryId); if (f) { const old = n % 6 === 0; w.idCard = { factoryId: f.id, serial: `${f.code}-${w.id.slice(3)}-001`, issuedOn: old ? "2024-11-05" : "2026-03-01", expiresOn: old ? "2025-11-04" : "2027-02-28" }; } }
     if (n % 2 === 0) w.permanentAddress = `Village ${n % 60}, ${w.upazila}, ${w.district}`;
     if (n % 3 !== 1) { w.emergencyName = `Demo Contact ${n % 71}`; w.emergencyRelation = n % 2 ? "Spouse" : "Parent"; w.emergencyPhone = `+8801100${pad(n % 1000000, 6)}`; }
   });
