@@ -11,3 +11,8 @@
 
 ## IMPORTANT: what is not wired yet
 The database layer (schema, RLS, aggregates, storage policies) is complete and tested. The **application pages still read from the in-memory demo store**; in `production` mode `getActor()` returns null, so nobody can sign in. The remaining integration work is described in IMPLEMENTATION_REPORT.md ("Production data layer").
+
+## Run order and phase 4 additions
+Apply migrations in order in the Supabase SQL editor: `0001_schema`, `0002_rls`, `0003_seed_roles`, `0004_incidents`, `0005_separation_comments`, `0006_worker_profile_documents`. The `worker-documents` bucket is created private in 0002. Set `NID_HASH_SALT` in Vercel with the other variables.
+
+**Status, stated plainly:** the database schema, RLS and policies are written and tested on local PostgreSQL. The app screens still read from the in-memory demo store. Connecting every screen to Supabase (auth, queries, signed-URL uploads) is not done and has not been tested against a live Supabase project.
