@@ -128,3 +128,9 @@ A language toggle already switched the navigation. The main working screens now 
 **Not translated yet:** the other pages (incidents list and detail, employment, separations, grievances, analytics, admin, reports, privacy, help), server-side validation messages, and status and category names (for example "Resignation", "Verified"). The landing page has its own earlier Bangla toggle for the hero text only. The Bangla wording was written by me and has not been reviewed by a native-speaking translator or a labour-law specialist; have it reviewed before real use.
 
 **Verified:** 101 unit tests, e2e6 (6 checks) plus all earlier e2e suites on fresh servers, RLS suite, tsc and lint clean.
+
+**Phase 7b: Bangla across the app.** A shared `T` component (and `Th` for table headers) now translates every fixed page title, description, statistic label, table header, empty-state message, verification status, incident severity, status and type badge on every signed-in screen. A unit test scans `src/app` and fails if any of these 104 fixed strings lacks a Bangla translation.
+
+**Still English:** text inside the body of pages that is composed from data (for example sentences with counts), the incident and grievance detail text written by users (by design, it stays in the language it was written), server-side validation messages, separation category names inside forms, the privacy and help documents, and the landing page body below the hero. The Bangla wording is machine-assisted and not reviewed by a native translator or labour-law specialist.
+
+**Verified:** 102 unit tests, e2e 29, 17, 15, 13, 10 and 9 checks on fresh servers, RLS suite, tsc and lint clean.

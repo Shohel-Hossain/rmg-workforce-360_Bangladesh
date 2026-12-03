@@ -13,6 +13,10 @@ const { chromium } = require("playwright"); const B = process.env.BASE_URL || "h
   const ids = await (async () => { await p.goto(B + "/workers?status=employed", { waitUntil: "networkidle" }); return p.locator('table a[href^="/workers/WR-"]').evaluateAll((a) => a.map((x) => x.getAttribute("href").split("/")[2])); })();
   let shown = false; for (const id of ids.slice(0, 12)) { await p.goto(B + `/workers/${id}/card`, { waitUntil: "networkidle" }); if (await p.locator("#id-front").count()) { const f = await p.textContent("#id-front"); shown = f.includes("মেয়াদ শেষ") && f.includes("কর্মী পরিচয়পত্র"); break; } }
   ok("ID card labels in Bangla", shown);
+  await p.goto(B + "/incidents", { waitUntil: "networkidle" }); t = await p.textContent("main");
+  ok("incidents page title and badges in Bangla", t.includes("নিরাপত্তা ও দুর্ঘটনা") && /পর্যালোচনাধীন|প্রতিবেদিত|যাচাইকৃত/.test(t));
+  await p.goto(B + "/employment", { waitUntil: "networkidle" }); t = await p.textContent("main"); ok("employment page in Bangla", t.includes("কর্মইতিহাস ও কর্মজীবনচক্র"));
+  await p.goto(B + "/separations", { waitUntil: "networkidle" }); t = await p.textContent("main"); ok("separations page in Bangla", t.includes("চাকরি-বিচ্ছেদ ব্যবস্থাপনা"));
   await ctx.addCookies([{ name: "lang", value: "en", url: B }]); await p.goto(B + "/factory-dashboard", { waitUntil: "networkidle" });
   ok("English still works", (await p.textContent("body")).includes("Worker records: completeness"));
   ok("no page errors", errs.length === 0);
