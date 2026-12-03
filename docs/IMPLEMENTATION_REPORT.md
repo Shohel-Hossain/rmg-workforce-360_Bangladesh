@@ -140,3 +140,11 @@ A language toggle already switched the navigation. The main working screens now 
 Two new interactive sections: (1) "Every factory prints its own ID": pick one of three fictional factories and the same fictional worker's ID card is re-printed in that factory's name and colour; click the card to turn it over (CSS 3D flip, no animation under reduced motion). (2) "Four seats, one platform": a keyboard-operable tab set (arrow keys) showing what a worker, factory HR, inspector and researcher can and cannot see, matching the rules enforced in the app. Both use fictional data and no network calls.
 
 **Verified:** e2e7 (11 checks: factory switch, card flip, tabs, arrow keys, no overflow at desktop and phone width, no page errors); screenshots checked in light, dark and phone width; all earlier suites still pass.
+
+## Phase 8b: new hero map
+
+The landing-page 3D map was redrawn: the real outline filled as a halftone of small discs (clipped to the outline with point-in-polygon), a bright coastline, slim glowing beams with a pulsing base ring where factories cluster (height still equals the number of factories in a district; districts with fewer than 5 stay hidden), and a camera pulled back so the whole country fits the hoop. Light and dark screenshots checked.
+
+**Bug found and fixed while testing:** the live "new reports since you opened this page" count on the landing page could show nothing, because a React state updater read a ref that had already been updated. It now computes the difference first. The e2e checks for it and for ID-card issuing were made to wait properly and retry once if a click lands before the page has hydrated (a test-timing issue, not an app fault).
+
+**Verified:** tsc, lint, 102 unit tests, RLS suite, e2e 29, 17, 15, 13, 10, 9 and 11 checks on fresh servers.

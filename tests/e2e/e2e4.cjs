@@ -30,7 +30,7 @@ const B = process.env.BASE_URL || "http://localhost:3000";
   ok("it is marked NEW and 'not verified', and has no free text", li.includes("NEW") && li.includes("not verified") && !li.includes("Short circuit"));
   await owner.waitForSelector(`li[data-feed-id="${id}"]`, { timeout: 12000 }); ok("owner dashboard feed shows it as the owner's own factory", (await owner.locator(`li[data-feed-id="${id}"]`).textContent()).includes("Your factory"));
   await land.waitForFunction((n) => Number(document.querySelector("dl dd").textContent) > n, before, { timeout: 15000 }); ok("public landing counter went up", true);
-  ok("landing announces a new report", (await land.textContent("body")).includes("new report"));
+  const announced = await land.waitForFunction(() => /new reports? since/.test(document.body.textContent), null, { timeout: 12000 }).then(() => true, () => false); ok("landing announces a new report", announced);
   ok("no page errors", errs.length === 0);
   console.log(out.join("\n")); await b.close(); process.exit(out.some((l) => l.startsWith("FAIL")) ? 1 : 0);
 })();

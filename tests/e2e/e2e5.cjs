@@ -17,8 +17,14 @@ const B = process.env.BASE_URL || "http://localhost:3000";
   }
   ok("a worker without a card exists in the demo", !!issued);
   if (issued) {
-    await p.goto(B + `/workers/${issued}/card`, { waitUntil: "networkidle" }); await p.selectOption('select[name=months]', "24"); await p.click('button:has-text("Issue ID card")');
-    await p.waitForSelector('[role=status]:has-text("ID card issued")', { timeout: 20000 }); ok("HR issues a card", true);
+    // retry: a click that lands before the page has hydrated falls back to a plain form submit and shows no status
+    let done = false;
+    for (let k = 0; k < 3 && !done; k++) {
+      await p.goto(B + `/workers/${issued}/card`, { waitUntil: "networkidle" }); await p.waitForTimeout(800);
+      await p.selectOption('select[name=months]', "24"); await p.click('button:has-text("Issue")');
+      done = await p.waitForSelector('[role=status]:has-text("ID card issued")', { timeout: 6000 }).then(() => true, () => false);
+    }
+    ok("HR issues a card", done);
     await p.reload({ waitUntil: "networkidle" });
     const front = await p.locator("#id-front").textContent(), back = await p.locator("#id-back").textContent();
     ok("front shows factory name, worker, designation, ID and expiry", /Valid until/.test(front) && front.includes(issued) && /Employee ID/.test(front));

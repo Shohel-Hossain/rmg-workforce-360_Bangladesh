@@ -71,7 +71,7 @@ export function LiveFactory({ initial }: { initial: Pulse }) {
   useEffect(() => {
     const t = setInterval(async () => {
       if (document.visibilityState !== "visible") return;
-      try { const r = await fetch("/api/public/pulse", { cache: "no-store" }); if (!r.ok) throw new Error(); const j = (await r.json()) as Pulse; if (j.total > last.current) { setAdded((a) => a + j.total - last.current); last.current = j.total; } setP(j); setOk(true); } catch { setOk(false); }
+      try { const r = await fetch("/api/public/pulse", { cache: "no-store" }); if (!r.ok) throw new Error(); const j = (await r.json()) as Pulse; if (j.total > last.current) { const delta = j.total - last.current; last.current = j.total; setAdded((a) => a + delta); } setP(j); setOk(true); } catch { setOk(false); }
     }, 6000);
     return () => clearInterval(t);
   }, []);
